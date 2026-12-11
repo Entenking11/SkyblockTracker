@@ -23,6 +23,15 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
 
 ---
 
+## At a Glance
+
+- **Plan** — Pick Drills, Armor, Pets, or Wiki items and see every raw resource and forged part you need.
+- **Track** — Watch your real progress update automatically from your Minecraft profile (or manually offline).
+- **Forge Timers** — Keep 1–7 Forge slots running with offline countdowns and alerts when items finish.
+- **Co-op & Gear** — Inspect your Wardrobe, Enchantments, and Co-op members' Forge slots & storage in one place.
+
+---
+
 ## Features
 
 <table>
@@ -105,6 +114,13 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
 <br />
 
 Eine schlanke Windows-Desktop-App für Mining- und Forge-Ziele in **Hypixel SkyBlock** — mit vollem Fokus auf Rohstoffe, Crafting-Abhängigkeiten und reale Forge-Timer ohne Bazaar-Ballast.
+
+### Auf einen Blick
+
+- **Planen** — Wähle Drills, Rüstungen, Pets oder Wiki-Items und sieh sofort alle benötigten Rohstoffe und Bauteile.
+- **Fortschritt** — Verfolge deinen echten Stand automatisch per Minecraft-Profil-Sync (oder manuell offline).
+- **Forge-Timer** — Behalte 1–7 Forge-Slots mit Offline-Countdowns und Benachrichtigungen im Blick.
+- **Co-op & Gear** — Prüfe Wardrobe, Enchantments sowie Forge-Slots & Lager deiner Co-op-Mitglieder an einem Ort.
 
 ### Features
 
