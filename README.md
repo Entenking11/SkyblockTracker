@@ -11,9 +11,16 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows)](https://github.com/Entenking11/SkyblockTracker/releases/latest)
 [![UI](https://img.shields.io/badge/UI-EN%20%7C%20DE-f59e0b?style=for-the-badge)](#deutsch)
 
-<h3><a href="https://github.com/Entenking11/SkyblockTracker/releases/latest">Download Latest Release</a></h3>
+<p>
+  <strong><a href="https://github.com/Entenking11/SkyblockTracker/releases/latest">⬇ Download Latest Release</a></strong>
+</p>
 
-[Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [Deutsch](#deutsch)
+<p>
+  <a href="#features">Features</a> &nbsp;·&nbsp;
+  <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
+  <a href="#installation">Installation</a> &nbsp;·&nbsp;
+  <a href="#deutsch">Deutsch</a>
+</p>
 
 <br />
 
@@ -21,79 +28,88 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
 
 </div>
 
----
+<br />
 
-## At a Glance
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top">
+      <strong>🎯 Plan</strong><br /><br />
+      <sub>Pick Drills, Armor, Pets, or Wiki items and see every raw resource and forged part you need.</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>📊 Track</strong><br /><br />
+      <sub>Watch your real progress update automatically from your Minecraft profile or manually offline.</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>🔥 Forge Timers</strong><br /><br />
+      <sub>Keep 1–7 Forge slots running with offline countdowns and alerts when items finish.</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>👥 Co-op &amp; Gear</strong><br /><br />
+      <sub>Inspect your Wardrobe, Enchantments, and Co-op members' Forge slots &amp; storage in one place.</sub>
+    </td>
+  </tr>
+</table>
 
-- **Plan** — Pick Drills, Armor, Pets, or Wiki items and see every raw resource and forged part you need.
-- **Track** — Watch your real progress update automatically from your Minecraft profile (or manually offline).
-- **Forge Timers** — Keep 1–7 Forge slots running with offline countdowns and alerts when items finish.
-- **Co-op & Gear** — Inspect your Wardrobe, Enchantments, and Co-op members' Forge slots & storage in one place.
-
----
+<br />
 
 ## Features
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <strong>Unified Goal List</strong><br />
+      <p><strong>📋 Unified Goal List</strong></p>
       Drills (<code>DR-X355</code> – <code>Divan's Drill</code>), <code>Armor of Divan</code>, Forge-NPC gear categories, Pets (rarities &amp; Kat upgrades), and custom Hypixel Wiki URLs.
     </td>
     <td width="50%" valign="top">
-      <strong>No-API-Key Profile Sync</strong><br />
+      <p><strong>🔄 No-API-Key Profile Sync</strong></p>
       Syncs Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, Forge slots, <code>Quick Forge</code>, and Pets via Minecraft username (auto-sync on startup + optional 5-min sync).
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Live Forge Planner (1–7 Slots)</strong><br />
+      <p><strong>⏱️ Live Forge Planner (1–7 Slots)</strong></p>
       Persistent offline timers, <em>"What to forge next?"</em> suggestions, Windows tray notifications &amp; customizable sound alerts.
     </td>
     <td width="50%" valign="top">
-      <strong>Storage &amp; Wardrobe View</strong><br />
+      <p><strong>🎒 Storage &amp; Wardrobe View</strong></p>
       Compact searchable/sortable item grid with collapsible categories plus a Hypixel-style Wardrobe view showing Armor sets &amp; Enchantments.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Co-op Inspector</strong><br />
+      <p><strong>🤝 Co-op Inspector</strong></p>
       View your Co-op members' active Forge slots, Pets, and Mining storage.
     </td>
     <td width="50%" valign="top">
-      <strong>Setup Wizard &amp; Auto-Updates</strong><br />
+      <p><strong>✨ Setup Wizard &amp; Auto-Updates</strong></p>
       Guided first-run setup, full offline manual mode, seamless background updates, and bilingual UI (<strong>EN / DE</strong>).
     </td>
   </tr>
 </table>
 
----
+<br />
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <img src="docs/screenshots/forge.png" alt="The Forge" width="100%" /><br />
       <sub><strong>The Forge</strong></sub>
     </td>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <img src="docs/screenshots/storage.png" alt="Storage &amp; Wardrobe" width="100%" /><br />
       <sub><strong>Storage &amp; Wardrobe</strong></sub>
     </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <img src="docs/screenshots/coop.png" alt="Co-op View" width="100%" /><br />
       <sub><strong>Co-op View</strong></sub>
-    </td>
-    <td width="50%" valign="middle" align="center">
-      <sub><em>Add screenshots into <code>docs/screenshots/</code>:<br /><code>list.png</code>, <code>forge.png</code>, <code>storage.png</code>, <code>coop.png</code></em></sub>
     </td>
   </tr>
 </table>
 
----
+<br />
 
 ## Installation
 
@@ -115,47 +131,67 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
 
 Eine schlanke Windows-Desktop-App für Mining- und Forge-Ziele in **Hypixel SkyBlock** — mit vollem Fokus auf Rohstoffe, Crafting-Abhängigkeiten und reale Forge-Timer ohne Bazaar-Ballast.
 
-### Auf einen Blick
+<br />
 
-- **Planen** — Wähle Drills, Rüstungen, Pets oder Wiki-Items und sieh sofort alle benötigten Rohstoffe und Bauteile.
-- **Fortschritt** — Verfolge deinen echten Stand automatisch per Minecraft-Profil-Sync (oder manuell offline).
-- **Forge-Timer** — Behalte 1–7 Forge-Slots mit Offline-Countdowns und Benachrichtigungen im Blick.
-- **Co-op & Gear** — Prüfe Wardrobe, Enchantments sowie Forge-Slots & Lager deiner Co-op-Mitglieder an einem Ort.
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top">
+      <strong>🎯 Planen</strong><br /><br />
+      <sub>Wähle Drills, Rüstungen, Pets oder Wiki-Items und sieh sofort alle benötigten Rohstoffe und Bauteile.</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>📊 Fortschritt</strong><br /><br />
+      <sub>Verfolge deinen echten Stand automatisch per Minecraft-Profil-Sync oder manuell offline.</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>🔥 Forge-Timer</strong><br /><br />
+      <sub>Behalte 1–7 Forge-Slots mit Offline-Countdowns und Benachrichtigungen im Blick.</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>👥 Co-op &amp; Gear</strong><br /><br />
+      <sub>Prüfe Wardrobe, Enchantments sowie Forge-Slots &amp; Lager deiner Co-op-Mitglieder an einem Ort.</sub>
+    </td>
+  </tr>
+</table>
+
+<br />
 
 ### Features
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <strong>Einheitliche Ziel-Liste</strong><br />
+      <p><strong>📋 Einheitliche Ziel-Liste</strong></p>
       Drills (<code>DR-X355</code> – <code>Divan's Drill</code>), <code>Armor of Divan</code>, Forge-NPC-Kategorien, Pets (Rarities &amp; Kat-Upgrades) sowie beliebige Hypixel-Wiki-Links.
     </td>
     <td width="50%" valign="top">
-      <strong>Profil-Sync ohne API-Key</strong><br />
+      <p><strong>🔄 Profil-Sync ohne API-Key</strong></p>
       Synchronisiert Inventar, Ender Chest, Backpacks, Sacks, Wardrobe, Forge-Slots, <code>Quick Forge</code> und Pets per Minecraft-Name (Auto-Sync beim Start + optional alle 5 Min.).
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Live-Forge-Planer (1–7 Slots)</strong><br />
+      <p><strong>⏱️ Live-Forge-Planer (1–7 Slots)</strong></p>
       Persistente Offline-Timer, <em>„Was jetzt schmieden?“</em>-Vorschläge, Windows-Tray-Benachrichtigungen &amp; anpassbare Signaltöne.
     </td>
     <td width="50%" valign="top">
-      <strong>Lager &amp; Wardrobe-Ansicht</strong><br />
+      <p><strong>🎒 Lager &amp; Wardrobe-Ansicht</strong></p>
       Kompaktes, durchsuch- und sortierbares Item-Grid mit einklappbaren Kategorien sowie Hypixel-Wardrobe mit Rüstungssets &amp; Enchantments.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Co-op-Ansicht</strong><br />
+      <p><strong>🤝 Co-op-Ansicht</strong></p>
       Zeigt aktive Forge-Slots, Pets und das Mining-Lager deiner Co-op-Mitglieder.
     </td>
     <td width="50%" valign="top">
-      <strong>Einrichtungs-Assistent &amp; Auto-Updates</strong><br />
+      <p><strong>✨ Einrichtungs-Assistent &amp; Auto-Updates</strong></p>
       Geführter Erststart-Assistent, voller manueller Offline-Modus, automatische Hintergrund-Updates und zweisprachige Oberfläche (<strong>DE / EN</strong>).
     </td>
   </tr>
 </table>
+
+<br />
 
 ### Installation
 
@@ -167,3 +203,9 @@ Eine schlanke Windows-Desktop-App für Mining- und Forge-Ziele in **Hypixel SkyB
 > Beim ersten Start kann Windows SmartScreen erscheinen, da der Installer nicht kostenpflichtig signiert ist (*Weitere Informationen → Trotzdem ausführen*).
 
 </details>
+
+---
+
+<div align="center">
+  <sub><a href="https://github.com/Entenking11/SkyblockTracker/releases">Releases</a> &nbsp;·&nbsp; <a href="https://github.com/Entenking11/SkyblockTracker/issues">Report a Bug</a></sub>
+</div>
