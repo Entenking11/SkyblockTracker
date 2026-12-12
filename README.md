@@ -53,24 +53,25 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
 
 <div align="center">
 
-<p>
-  <strong>The Forge</strong> — <sub>1–7 Forge slots, persistent offline countdowns, Mayor Cole toggle &amp; component progress</sub>
-</p>
-<img src="docs/screenshots/forge.png" alt="The Forge" width="830" />
+<h3>The Forge</h3>
+<p><sub>1–7 Forge slots, persistent offline countdowns, Mayor Cole toggle &amp; component progress</sub></p>
+<img src="docs/screenshots/forge.png" alt="The Forge" width="660" />
 
 <br /><br />
+<hr />
+<br />
 
-<p>
-  <strong>Storage &amp; Wardrobe</strong> — <sub>Hypixel-style Armor Wardrobe sets, Enchantments &amp; searchable, collapsible item categories</sub>
-</p>
-<img src="docs/screenshots/storage.png" alt="Storage &amp; Wardrobe" width="830" />
+<h3>Storage &amp; Wardrobe</h3>
+<p><sub>Hypixel-style Armor Wardrobe sets, Enchantments &amp; searchable, collapsible item categories</sub></p>
+<img src="docs/screenshots/storage.png" alt="Storage &amp; Wardrobe" width="660" />
 
 <br /><br />
+<hr />
+<br />
 
-<p>
-  <strong>Co-op View</strong> — <sub>Live Forge slots, Quick Forge level, Mining Pets &amp; Mining/Forge storage per Co-op member</sub>
-</p>
-<img src="docs/screenshots/coop.png" alt="Co-op View" width="830" />
+<h3>Co-op View</h3>
+<p><sub>Live Forge slots, Quick Forge level, Mining Pets &amp; Mining/Forge storage per Co-op member</sub></p>
+<img src="docs/screenshots/coop.png" alt="Co-op View" width="660" />
 
 </div>
 
