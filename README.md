@@ -209,6 +209,34 @@ Eine schlanke Windows-Desktop-App für Mining- und Forge-Ziele in **Hypixel SkyB
 
 ---
 
+## Disclaimer & Credits
+
+<details>
+<summary><strong>AI Transparency, External APIs &amp; Third-Party Credits (EN / DE)</strong></summary>
+
+<br />
+
+**Developer & AI Transparency**
+- **English:** I am new to programming, and this project was created largely with AI assistance using **Gemini (Carbon / Neon)**. While everything is tested in daily use, small bugs or edge cases may still occur.
+- **Deutsch:** Ich bin noch neu im Programmieren und habe dieses Projekt größtenteils mit KI-Unterstützung über **Gemini (Carbon / Neon)** entwickelt. Auch wenn alles getestet wurde, können vereinzelt noch Fehler auftreten.
+
+**External APIs & Data Sources / Externe APIs & Datenquellen**
+- **[Elite SkyBlock API](https://api.eliteskyblock.com)** — Used for public SkyBlock profile sync (Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, active Forge slots, `Quick Forge` HotM perk, Pets, and Co-op member data).
+- **[Hypixel SkyBlock Wiki (MediaWiki API)](https://hypixelskyblock.minecraft.wiki/api.php)** — Used to resolve custom item recipes and download official SkyBlock item icons (cached locally).
+- **GitHub Releases & [Shields.io](https://shields.io/)** — Used for automatic desktop updates (`electron-updater`) and README status badges.
+
+**Third-Party Libraries & Stack / Externe Pakete**
+- **Desktop & Packaging:** Electron, `electron-builder` (NSIS), `electron-updater`, `rcedit`
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, `lucide-react`
+- **Backend & Storage:** Node.js, Express, SQLite (`better-sqlite3`)
+
+**Non-Affiliation**
+- Unofficial fan project — not affiliated with or endorsed by Hypixel Inc., Mojang Studios, or Microsoft.
+
+</details>
+
+---
+
 <div align="center">
   <sub><a href="https://github.com/Entenking11/SkyblockTracker/releases">Releases</a> &nbsp;·&nbsp; <a href="https://github.com/Entenking11/SkyblockTracker/issues">Report a Bug</a></sub>
 </div>
