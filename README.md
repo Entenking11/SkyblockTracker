@@ -16,15 +16,11 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
 </p>
 
 <p>
-  <a href="#features">Features</a> &nbsp;·&nbsp;
   <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
+  <a href="#features">Features</a> &nbsp;·&nbsp;
   <a href="#installation">Installation</a> &nbsp;·&nbsp;
   <a href="#deutsch">Deutsch</a>
 </p>
-
-<br />
-
-<img src="docs/screenshots/list.png" alt="Unified Goal List" width="900" />
 
 </div>
 
@@ -50,6 +46,33 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
     </td>
   </tr>
 </table>
+
+<br />
+
+## Screenshots
+
+<div align="center">
+
+<p>
+  <strong>The Forge</strong> — <sub>1–7 Forge slots, persistent offline countdowns, Mayor Cole toggle &amp; component progress</sub>
+</p>
+<img src="docs/screenshots/forge.png" alt="The Forge" width="830" />
+
+<br /><br />
+
+<p>
+  <strong>Storage &amp; Wardrobe</strong> — <sub>Hypixel-style Armor Wardrobe sets, Enchantments &amp; searchable, collapsible item categories</sub>
+</p>
+<img src="docs/screenshots/storage.png" alt="Storage &amp; Wardrobe" width="830" />
+
+<br /><br />
+
+<p>
+  <strong>Co-op View</strong> — <sub>Live Forge slots, Quick Forge level, Mining Pets &amp; Mining/Forge storage per Co-op member</sub>
+</p>
+<img src="docs/screenshots/coop.png" alt="Co-op View" width="830" />
+
+</div>
 
 <br />
 
@@ -84,27 +107,6 @@ A clean Windows desktop app for **Hypixel SkyBlock** Mining & Forging goals — 
     <td width="50%" valign="top">
       <p><strong>✨ Setup Wizard &amp; Auto-Updates</strong></p>
       Guided first-run setup, full offline manual mode, seamless background updates, and bilingual UI (<strong>EN / DE</strong>).
-    </td>
-  </tr>
-</table>
-
-<br />
-
-## Screenshots
-
-<table>
-  <tr>
-    <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/forge.png" alt="The Forge" width="100%" /><br />
-      <sub><strong>The Forge</strong></sub>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/storage.png" alt="Storage &amp; Wardrobe" width="100%" /><br />
-      <sub><strong>Storage &amp; Wardrobe</strong></sub>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/coop.png" alt="Co-op View" width="100%" /><br />
-      <sub><strong>Co-op View</strong></sub>
     </td>
   </tr>
 </table>
