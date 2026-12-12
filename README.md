@@ -218,7 +218,7 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 
 **Developer & AI Transparency**
 - I am new to programming, and this project was created largely with AI assistance using **Gemini (Carbon / Neon)** in order to build a genuinely useful tool for the Hypixel SkyBlock community.
-- At the same time, I have deep respect and appreciation for software developers and open-source maintainers who write, architect, and debug code by hand without AI — this project only exists thanks to the ecosystem, tools, and APIs built by them.
+- At the same time, I have deep respect and appreciation for software developers and open-source maintainers who write, architect, and debug code by hand without AI. This project only exists thanks to the ecosystem, tools, and APIs built by them.
 
 **External APIs & Data Sources**
 - **[Elite SkyBlock API](https://api.eliteskyblock.com)**: Pulls public SkyBlock profile data (Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, Forge slots, `Quick Forge`, Pets and Co-op members).
@@ -232,7 +232,7 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 
 **Legal Disclaimer, Privacy & Non-Affiliation**
 - **No Warranty ("AS IS"):** This software is provided free of charge **"AS IS"**, without warranty of any kind, express or implied. Use is entirely at your own risk — the author assumes no liability for any damages, data loss, inaccurate calculations, or issues resulting from downloading or running this application.
-- **Standalone External Tool (Fair Play):** This app runs strictly outside Minecraft as a read-only planning and tracking utility. It does not modify the Minecraft client, inject code, automate gameplay, send inputs, or connect to Hypixel game servers.
+- **Standalone External Tool (Fair Play):** This app runs strictly outside Minecraft as a read only planning and tracking utility. It does not modify the Minecraft client, inject code, automate gameplay, send inputs, or connect to Hypixel game servers.
 - **Privacy & Local Data:** No telemetry, tracking, or account credentials are ever collected or transmitted (the app never asks for passwords, Microsoft logins, or Hypixel API keys). All tracker data and cached icons stay locally on your device; optional profile sync only queries public profile endpoints via your Minecraft username.
 - **Trademarks & Intellectual Property:** Unofficial fan project — not affiliated with, endorsed, sponsored, or approved by **Hypixel Inc.**, **Mojang Studios**, or **Microsoft**. All game assets, item names, and icons remain the property of their respective owners and Wiki contributors, and all third-party libraries remain under their respective open-source licenses.
 
