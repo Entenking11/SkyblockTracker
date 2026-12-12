@@ -216,9 +216,9 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 
 <br />
 
-**Developer & AI Note**
-- I'm new to coding and built most of this project together with AI (**Gemini Carbon / Neon**).
-- That said, massive respect to real programmers &amp; open-source devs who learn and write all their code from scratch without AI. Without the packages, tools and public APIs they made, this app wouldn't exist at all.
+**Developer & AI Transparency**
+- To be completely honest: I am very new to programming and couldn't have built a full desktop app like this on my own yet. Most of the code in this project was created with heavy AI assistance using **Gemini (Carbon / Neon)** while I planned the features, tested everything in-game, and learned along the way.
+- Seeing how much goes into even a small app gave me even deeper respect and appreciation for software developers and open-source maintainers who learn, architect, and write their code by hand without AI. Everything here only works because of the tools, libraries, and community APIs that real developers built and shared.
 
 **External APIs & Data Sources**
 - **[Elite SkyBlock API](https://api.eliteskyblock.com)**: Pulls public SkyBlock profile data (Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, Forge slots, `Quick Forge`, Pets and Co-op members).
@@ -231,10 +231,10 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 - **Backend &amp; Storage:** Node.js, Express, SQLite (`better-sqlite3`)
 
 **Legal Disclaimer, Privacy & Non-Affiliation**
-- **No warranty ("as is"):** Free hobby project, use at your own risk. No guarantee everything is 100% bug-free and I'm not liable for wrong counts, lost local data or anything breaking.
-- **External app only:** Runs on your desktop completely separate from Minecraft (no client mod, no code injection, no macros/inputs, doesn't connect to Hypixel servers).
-- **Local data &amp; privacy:** No tracking/telemetry and never asks for passwords, Microsoft login or Hypixel API keys. Everything is saved locally on your PC; profile sync just reads public API data for the IGN you enter.
-- **Not affiliated:** Fan-made tool, not connected to or endorsed by **Hypixel Inc.**, **Mojang** or **Microsoft**. Game names/icons belong to their owners &amp; Wiki contributors; open-source packages stay under their own licenses.
+- **No Warranty ("AS IS"):** This software is provided free of charge **"AS IS"**, without warranty of any kind, express or implied. Use is entirely at your own risk — the author assumes no liability for any damages, data loss, inaccurate calculations, or issues resulting from downloading or running this application.
+- **Standalone External Tool (Fair Play):** This app runs strictly outside Minecraft as a read-only planning and tracking utility. It does not modify the Minecraft client, inject code, automate gameplay, send inputs, or connect to Hypixel game servers.
+- **Privacy & Local Data:** No telemetry, tracking, or account credentials are ever collected or transmitted (the app never asks for passwords, Microsoft logins, or Hypixel API keys). All tracker data and cached icons stay locally on your device; optional profile sync only queries public profile endpoints via your Minecraft username.
+- **Trademarks & Intellectual Property:** Unofficial fan project — not affiliated with, endorsed, sponsored, or approved by **Hypixel Inc.**, **Mojang Studios**, or **Microsoft**. All game assets, item names, and icons remain the property of their respective owners and Wiki contributors, and all third-party libraries remain under their respective open-source licenses.
 
 </details>
 
