@@ -217,8 +217,8 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 <br />
 
 **Developer & AI Transparency**
-- To be completely honest: I am very new to programming and couldn't have built a full desktop app like this on my own yet. Most of the code in this project was created with heavy AI assistance using **Gemini (Carbon / Neon)** while I planned the features, tested everything in-game, and learned along the way.
-- Seeing how much goes into even a small app gave me even deeper respect and appreciation for software developers and open-source maintainers who learn, architect, and write their code by hand without AI. Everything here only works because of the tools, libraries, and community APIs that real developers built and shared.
+- I am new to programming, and this project was created largely with AI assistance using **Gemini (Carbon / Neon)** in order to build a genuinely useful tool for the Hypixel SkyBlock community.
+- At the same time, I have deep respect and appreciation for software developers and open-source maintainers who write, architect, and debug code by hand without AI — this project only exists thanks to the ecosystem, tools, and APIs built by them.
 
 **External APIs & Data Sources**
 - **[Elite SkyBlock API](https://api.eliteskyblock.com)**: Pulls public SkyBlock profile data (Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, Forge slots, `Quick Forge`, Pets and Co-op members).
