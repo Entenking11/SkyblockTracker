@@ -212,26 +212,29 @@ Eine schlanke Windows-Desktop-App für Mining- und Forge-Ziele in **Hypixel SkyB
 ## Disclaimer & Credits
 
 <details>
-<summary><strong>AI Transparency, External APIs &amp; Third-Party Credits (EN / DE)</strong></summary>
+<summary><strong>AI Transparency, Credits &amp; Legal Disclaimer</strong></summary>
 
 <br />
 
 **Developer & AI Transparency**
-- **English:** I am new to programming, and this project was created largely with AI assistance using **Gemini (Carbon / Neon)**. While everything is tested in daily use, small bugs or edge cases may still occur.
-- **Deutsch:** Ich bin noch neu im Programmieren und habe dieses Projekt größtenteils mit KI-Unterstützung über **Gemini (Carbon / Neon)** entwickelt. Auch wenn alles getestet wurde, können vereinzelt noch Fehler auftreten.
+- I am new to programming, and this project was created largely with AI assistance using **Gemini (Carbon / Neon)** in order to build a genuinely useful tool for the Hypixel SkyBlock community.
+- At the same time, I have deep respect and appreciation for software developers and open-source maintainers who write, architect, and debug code by hand without AI — this project only exists thanks to the ecosystem, tools, and APIs built by them.
 
-**External APIs & Data Sources / Externe APIs & Datenquellen**
-- **[Elite SkyBlock API](https://api.eliteskyblock.com)** — Used for public SkyBlock profile sync (Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, active Forge slots, `Quick Forge` HotM perk, Pets, and Co-op member data).
+**External APIs & Data Sources**
+- **[Elite SkyBlock API](https://api.eliteskyblock.com)** — Used for optional public SkyBlock profile sync (Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, active Forge slots, `Quick Forge` HotM perk, Pets, and Co-op member data).
 - **[Hypixel SkyBlock Wiki (MediaWiki API)](https://hypixelskyblock.minecraft.wiki/api.php)** — Used to resolve custom item recipes and download official SkyBlock item icons (cached locally).
 - **GitHub Releases & [Shields.io](https://shields.io/)** — Used for automatic desktop updates (`electron-updater`) and README status badges.
 
-**Third-Party Libraries & Stack / Externe Pakete**
+**Third-Party Libraries & Stack**
 - **Desktop & Packaging:** Electron, `electron-builder` (NSIS), `electron-updater`, `rcedit`
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, `lucide-react`
 - **Backend & Storage:** Node.js, Express, SQLite (`better-sqlite3`)
 
-**Non-Affiliation**
-- Unofficial fan project — not affiliated with or endorsed by Hypixel Inc., Mojang Studios, or Microsoft.
+**Legal Disclaimer, Privacy & Non-Affiliation**
+- **No Warranty ("AS IS"):** This software is provided free of charge **"AS IS"**, without warranty of any kind, express or implied. Use is entirely at your own risk — the author assumes no liability for any damages, data loss, inaccurate calculations, or issues resulting from downloading or running this application.
+- **Standalone External Tool (Fair Play):** This app runs strictly outside Minecraft as a read-only planning and tracking utility. It does not modify the Minecraft client, inject code, automate gameplay, send inputs, or connect to Hypixel game servers.
+- **Privacy & Local Data:** No telemetry, tracking, or account credentials are ever collected or transmitted (the app never asks for passwords, Microsoft logins, or Hypixel API keys). All tracker data and cached icons stay locally on your device; optional profile sync only queries public profile endpoints via your Minecraft username.
+- **Trademarks & Intellectual Property:** Unofficial fan project — not affiliated with, endorsed, sponsored, or approved by **Hypixel Inc.**, **Mojang Studios**, or **Microsoft**. All game assets, item names, and icons remain the property of their respective owners and Wiki contributors, and all third-party libraries remain under their respective open-source licenses.
 
 </details>
 
