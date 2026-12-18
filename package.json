@@ -1,0 +1,33 @@
+{
+  "name": "skyblock-mining-tracker",
+  "version": "1.2.1",
+  "private": true,
+  "description": "Hypixel SkyBlock Mining & Forging Tracker",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "build": "npm --workspace=shared run build && npm --workspace=server run build && npm --workspace=client run build",
+    "start": "node server/dist/index.js",
+    "test": "vitest run",
+    "typecheck": "npm --workspace=shared run typecheck && npm --workspace=server run typecheck && npm --workspace=client run typecheck && tsc -p electron/tsconfig.json --noEmit",
+    "desktop:build:ts": "tsc -p electron/tsconfig.json",
+    "desktop:dev": "node electron/scripts/dev-desktop.mjs",
+    "desktop:build": "npm run build && npm run desktop:build:ts && node electron/scripts/prepare-app.mjs && electron-builder --config electron-builder.yml --publish never",
+    "desktop:publish": "npm run build && npm run desktop:build:ts && node electron/scripts/prepare-app.mjs && electron-builder --config electron-builder.yml --publish always"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "electron": "35.7.5",
+    "electron-builder": "^25.1.8",
+    "rcedit": "^5.0.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

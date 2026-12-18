@@ -1,0 +1,156 @@
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource/chakra-petch/latin-500.css';
+@import '@fontsource/chakra-petch/latin-600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 16px;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply font-sans bg-sky-bg text-slate-100 antialiased;
+    line-height: 1.5;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  /* Headings carry the app's personality: squared, slightly technical letterforms. */
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-[0.01em];
+    text-wrap: balance;
+  }
+
+  ::selection {
+    @apply bg-teal-500/30;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-sky-border;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-sky-border-strong;
+  }
+}
+
+@layer components {
+  /* The one filled button per view. Everything else stays quiet (ghost / subtle). */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 min-h-[36px] px-3.5 rounded-lg bg-accent text-accent-on text-sm font-semibold
+      transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-subtle {
+    @apply inline-flex items-center justify-center gap-2 min-h-[36px] px-3 rounded-lg bg-sky-elevated text-slate-200 text-sm font-medium
+      transition-colors duration-150 hover:bg-sky-hover hover:text-white disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 min-h-[36px] px-2.5 rounded-lg text-slate-400 text-sm font-medium
+      transition-colors duration-150 hover:bg-sky-hover hover:text-white disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  /* Icon-only buttons: 36px target (+ spacing) around an 18px glyph. */
+  .btn-icon {
+    @apply inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-400
+      transition-colors duration-150 hover:bg-sky-hover hover:text-white disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .panel {
+    @apply rounded-xl bg-sky-surface;
+  }
+  .label-muted {
+    @apply text-sm text-slate-400;
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:not([tabindex='-1']):focus-visible {
+  outline: 2px solid rgb(var(--c-teal-400) / 0.8);
+  outline-offset: 2px;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.electron-drag {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.electron-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Slider for drawer & settings */
+input[type='range'].sky-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: rgb(var(--c-surface-hover));
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type='range'].sky-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(var(--c-accent-fill));
+  border: 3px solid rgb(var(--c-surface-surface));
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+input[type='range'].sky-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+/* Tab change: short, ease-out, small distance. */
+@keyframes tab-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-tab-enter {
+  animation: tab-enter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

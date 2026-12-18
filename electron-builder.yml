@@ -1,0 +1,39 @@
+appId: com.skyblock.mining-tracker
+productName: SkyBlock Mining Tracker
+directories:
+  app: electron/build-app
+  output: dist-desktop
+files:
+  - "**/*"
+  - "node_modules/@skyblock-tracker/shared/**/*"
+asar: true
+asarUnpack:
+  - "**/better-sqlite3/**"
+  - "client/dist/**"
+  - "electron/assets/**"
+npmRebuild: false
+afterPack: electron/scripts/after-pack.cjs
+publish:
+  provider: github
+  owner: Entenking11
+  repo: SkyblockTracker
+  releaseType: release
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: electron/assets/icon.ico
+  signAndEditExecutable: false
+nsis:
+  oneClick: true
+  perMachine: false
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: SkyBlock Mining Tracker
+  installerIcon: electron/assets/icon.ico
+  uninstallerIcon: electron/assets/icon.ico
+  installerHeaderIcon: electron/assets/icon.ico
+  artifactName: "SkyBlock-Mining-Tracker-Setup-${version}.exe"
+  differentialPackage: true

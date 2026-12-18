@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkyBlock Mining & Forging Tracker</title>
+    <script>
+      // Apply the saved theme before first paint so there is no dark/light flash.
+      (function () {
+        try {
+          var pref = localStorage.getItem('skyblock_theme_v1') || 'system';
+          var light = pref === 'light' || (pref === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+          if (light) document.documentElement.classList.add('light');
+          document.documentElement.dataset.accent = localStorage.getItem('skyblock_accent_v1') || 'mithril';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "name": "@skyblock-tracker/electron",
+  "private": true,
+  "type": "module"
+}
