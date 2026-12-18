@@ -59,7 +59,7 @@ export function AppearancePicker({ theme, large = false }: { theme: ThemeControl
       {/* Accent */}
       <div className="space-y-2">
         <div className={labelClass}>{t.settings.accentLabel}</div>
-        <div className="flex items-center gap-1" role="radiogroup" aria-label={t.settings.accentLabel}>
+        <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label={t.settings.accentLabel}>
           {ACCENT_OPTIONS.map((opt) => {
             const active = theme.accent === opt;
             return (

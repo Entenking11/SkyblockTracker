@@ -355,7 +355,7 @@ export const EN_TRANSLATIONS: TranslationDict = {
       none: 'None',
     },
     accentLabel: 'Accent color',
-    accentOptions: { mithril: 'Mithril', saphir: 'Sapphire', amethyst: 'Amethyst', jade: 'Jade' },
+    accentOptions: { mithril: 'Mithril', saphir: 'Sapphire', amethyst: 'Amethyst', jade: 'Jade', amber: 'Amber' },
     langDe: 'Deutsch',
     langEn: 'English',
     desktopSection: 'Desktop',

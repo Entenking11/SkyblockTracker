@@ -322,7 +322,7 @@ export interface TranslationDict {
     backgroundLabel: string;
     backgroundOptions: Record<'glow' | 'dots' | 'grain' | 'crystal' | 'contours' | 'grid' | 'none', string>;
     accentLabel: string;
-    accentOptions: Record<'mithril' | 'saphir' | 'amethyst' | 'jade', string>;
+    accentOptions: Record<'mithril' | 'saphir' | 'amethyst' | 'jade' | 'amber', string>;
     langDe: string;
     langEn: string;
     desktopSection: string;

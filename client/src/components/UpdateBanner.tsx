@@ -30,7 +30,7 @@ export function UpdateBanner({
       <button
         type="button"
         onClick={onRestartNow}
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-accent-on transition shrink-0"
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-accent hover:bg-accent-hover text-accent-on transition shrink-0"
       >
         <RotateCw className="w-3.5 h-3.5" />
         {t.updates.restartNow}

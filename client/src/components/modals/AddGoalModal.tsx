@@ -808,7 +808,7 @@ export function AddGoalModal({
                 (tab === 'search' && !trimmed && !selectedSearchPetId) ||
                 (tab === 'powder' && parsedPowderQty <= 0)
               }
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-[15px] font-semibold bg-teal-600 hover:bg-teal-500 disabled:opacity-45 text-accent-on transition"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-[15px] font-semibold bg-accent hover:bg-accent-hover disabled:opacity-45 text-accent-on transition"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               {saving

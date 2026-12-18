@@ -209,7 +209,7 @@ export function RecipeEditorModal({ itemId, items, recipes, onClose, onSaved }: 
             <button
               disabled={saving}
               onClick={() => void handleSave()}
-              className="px-4 py-1.5 rounded-lg text-sm font-semibold text-accent-on bg-teal-600 hover:bg-teal-500 disabled:opacity-50"
+              className="px-4 py-1.5 rounded-lg text-sm font-semibold text-accent-on bg-accent hover:bg-accent-hover disabled:opacity-50"
             >
               {saving ? t.recipeEditor.saving : t.recipeEditor.save}
             </button>

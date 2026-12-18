@@ -295,3 +295,11 @@ html[data-bg='grid'] .app-backdrop,
 :where(html.light:not([data-bg='none']) main) :is(.panel, .bg-sky-surface) {
   background-color: rgb(var(--c-surface-surface) / 0.8);
 }
+
+/* Glow is the softest background, so the boxes open up a little more to show it. */
+:where(html[data-bg='glow'] main) :is(.panel, .bg-sky-surface) {
+  background-color: rgb(var(--c-surface-surface) / 0.62);
+}
+:where(html.light[data-bg='glow'] main) :is(.panel, .bg-sky-surface) {
+  background-color: rgb(var(--c-surface-surface) / 0.7);
+}

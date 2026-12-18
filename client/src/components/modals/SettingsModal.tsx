@@ -411,7 +411,7 @@ export function SettingsModal({
                       onClick={() => void onUpdateSettings({ unlockedForgeSlots: n })}
                       className={`w-7 h-7 rounded-md text-xs font-semibold border transition ${
                         settings.unlockedForgeSlots === n
-                          ? 'bg-teal-600 text-accent-on border-teal-500'
+                          ? 'bg-accent text-accent-on border-transparent'
                           : 'bg-sky-surface text-slate-300 border-sky-border hover:border-slate-500'
                       }`}
                     >
@@ -550,7 +550,7 @@ export function SettingsModal({
                         type="button"
                         disabled={profileSyncing}
                         onClick={() => void handleSyncProfileNow()}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-accent-on disabled:opacity-45 transition"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-accent hover:bg-accent-hover text-accent-on disabled:opacity-45 transition"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${profileSyncing ? 'animate-spin' : ''}`} />
                         {profileSyncing ? t.settings.profileSyncingBtn : t.settings.profileSyncShortBtn}
@@ -632,7 +632,7 @@ export function SettingsModal({
                               onClick={() => void onUpdateSettings({ skyblockSyncMode: mode })}
                               className={`px-2 py-0.5 rounded text-xs font-semibold transition ${
                                 settings.skyblockSyncMode === mode
-                                  ? 'bg-teal-600 text-accent-on'
+                                  ? 'bg-accent text-accent-on'
                                   : 'text-slate-400 hover:text-slate-200'
                               }`}
                             >
@@ -857,7 +857,7 @@ export function SettingsModal({
                     <button
                       type="button"
                       onClick={onQuitAndInstall}
-                      className="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-accent-on transition"
+                      className="px-2.5 py-1 rounded-md text-xs font-semibold bg-accent hover:bg-accent-hover text-accent-on transition"
                     >
                       {t.updates.restartNow}
                     </button>

@@ -5,7 +5,7 @@ export const STYLE_OPTIONS = ['klar', 'mitternacht', 'tief', 'light'] as const;
 export type StylePreference = (typeof STYLE_OPTIONS)[number];
 
 /** Must match ACCENTS in tailwind.config.js. */
-export const ACCENT_OPTIONS = ['mithril', 'saphir', 'amethyst', 'jade'] as const;
+export const ACCENT_OPTIONS = ['mithril', 'saphir', 'amethyst', 'jade', 'amber'] as const;
 export type AccentPreference = (typeof ACCENT_OPTIONS)[number];
 
 /** Must match the `html[data-bg]` rules in index.css. */
@@ -18,6 +18,7 @@ export const ACCENT_SWATCH: Record<AccentPreference, string> = {
   saphir: 'hsl(213 78% 60%)',
   amethyst: 'hsl(262 80% 66%)',
   jade: 'hsl(146 56% 50%)',
+  amber: 'hsl(36 90% 56%)',
 };
 export const STYLE_SWATCH: Record<StylePreference, { bg: string; surface: string; text: string }> = {
   klar: { bg: '#121316', surface: '#202327', text: '#e3e5e8' },

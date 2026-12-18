@@ -72,6 +72,8 @@ const ACCENTS = {
   saphir: { hue: 213, sat: 78 },
   amethyst: { hue: 262, sat: 80 },
   jade: { hue: 146, sat: 56 },
+  // Amber is too light for white text at a color that still reads as amber, so it gets dark text.
+  amber: { hue: 36, sat: 90, darkText: true },
 };
 const DEFAULT_ACCENT = 'amethyst';
 
@@ -212,6 +214,17 @@ function accentVars(accent) {
   const scale = generatedScale(accent, ACCENT_LIGHTNESS);
   const { dark, light } = scaleVars('teal', scale);
   const sat = accent.sat - 8;
+  if (accent.darkText) {
+    dark['--c-surface-selected'] = selectedTint(accent, SURFACES.klar.surface);
+    light['--c-surface-selected'] = selectedTint(accent, SURFACES.light.elevated);
+    dark['--c-accent-fill'] = channels(hslToRgb(accent.hue, sat, 56));
+    dark['--c-accent-fill-hover'] = channels(hslToRgb(accent.hue, sat, 62));
+    light['--c-accent-fill'] = channels(hslToRgb(accent.hue, sat, 50));
+    light['--c-accent-fill-hover'] = channels(hslToRgb(accent.hue, sat, 45));
+    dark['--c-on-accent'] = '28 18 6';
+    light['--c-on-accent'] = '28 18 6';
+    return { dark, light };
+  }
   const fill = accentFill(accent.hue, sat);
   dark['--c-surface-selected'] = selectedTint(accent, SURFACES.klar.surface);
   light['--c-surface-selected'] = selectedTint(accent, SURFACES.light.elevated);
@@ -220,6 +233,8 @@ function accentVars(accent) {
   const lightFill = accentFill(accent.hue, sat);
   light['--c-accent-fill'] = channels(hslToRgb(accent.hue, sat, Math.min(lightFill.l, 46)));
   light['--c-accent-fill-hover'] = channels(hslToRgb(accent.hue, sat, Math.min(lightFill.l, 46) - 6));
+  dark['--c-on-accent'] = '255 255 255';
+  light['--c-on-accent'] = '255 255 255';
   return { dark, light };
 }
 

@@ -73,10 +73,10 @@ export function ConfirmDialog({
           </button>
           <button
             onClick={() => void onConfirm()}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors ${
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               danger
-                ? 'bg-rose-600 hover:bg-rose-500'
-                : 'bg-teal-600 hover:bg-teal-500'
+                ? 'bg-rose-600 hover:bg-rose-500 text-white'
+                : 'bg-accent hover:bg-accent-hover text-accent-on'
             }`}
           >
             {confirmLabel ?? t.confirm.defaultConfirm}

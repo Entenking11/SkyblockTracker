@@ -7,6 +7,7 @@ import {
   extractSyncedDrills,
   extractWardrobeSets,
   getPetPoolKey,
+  mapSkyBlockIdToTrackerItemId,
   isPowderItemId,
   mergeSyncedInventoryPool,
   MINING_PETS,
@@ -16,8 +17,17 @@ import {
   type CoopMemberSnapshot,
   type ProfileSyncMode,
   type ProfileSyncStatus,
+  type SkyBlockForgeProcessInput,
   type SkyBlockProfileSummary,
 } from '@skyblock-tracker/shared';
+import { normalizeWikiKey } from '../wiki/wikitextParser.js';
+
+/** Hypixel IDs whose in-game name is not just the ID in title case. */
+const FORGE_ID_NAME_ALIASES: Record<string, string> = {
+  DIVAN_PENDANT: 'Pendant of Divan',
+  DWARVEN_METAL: 'Dwarven Metal Talisman',
+  POWER_RELIC: 'Relic of Power',
+};
 import type { TrackerDatabase } from '../db/database.js';
 import type { ServerEventBus } from '../events/eventBus.js';
 import { getLastKnownMinecraftRunning, isMinecraftRunningLocally } from './minecraftProcessDetector.js';
@@ -83,6 +93,78 @@ export class ProfileSyncService {
     private readonly eventBus?: ServerEventBus,
     private readonly isMinecraftRunningFn: (forceRefresh?: boolean) => Promise<boolean> = isMinecraftRunningLocally
   ) {}
+
+  /**
+   * The Forge can hold items the tracker has no definition for (e.g. Amber Necklace, Sapphire Cloak,
+   * Jade Belt, Amethyst Gauntlet). Instead of dropping those jobs, register the item with its Forge
+   * duration from the wiki's Forge table so the slot shows up with a correct timer.
+   * Returns true when anything was added or updated.
+   */
+  private registerUnknownForgeItems(processes: SkyBlockForgeProcessInput[]): boolean {
+    if (!processes.length) return false;
+    const items = this.db.getAllItems();
+    const knownIds = new Set(items.map((it) => it.id));
+    const recipesById = new Map(this.db.getAllRecipes().map((r) => [r.itemId, r]));
+    let durations: ReturnType<TrackerDatabase['getForgeDurationsMap']> | null = null;
+    let changed = false;
+
+    for (const proc of processes) {
+      const rawId = String(proc.id ?? '').trim();
+      if (!/^[A-Z0-9_:]+$/i.test(rawId)) continue;
+      if (mapSkyBlockIdToTrackerItemId(rawId, null, knownIds)) continue;
+
+      const itemId = rawId.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+      const guessedName =
+        FORGE_ID_NAME_ALIASES[rawId.toUpperCase()] ??
+        itemId
+          .split('_')
+          .filter(Boolean)
+          .map((w) => w[0].toUpperCase() + w.slice(1))
+          .join(' ');
+      durations ??= this.db.getForgeDurationsMap();
+      const wikiEntry = durations.get(normalizeWikiKey(guessedName));
+      const name = wikiEntry?.itemName ?? guessedName;
+      const forgeTimeSec = wikiEntry?.forgeTimeSec ?? 0;
+      const now = Date.now();
+
+      if (!knownIds.has(itemId)) {
+        this.db.upsertItem({
+          id: itemId,
+          name,
+          wikiTitle: name,
+          wikiUrl: `https://hypixelskyblock.minecraft.wiki/w/${encodeURIComponent(name.replace(/ /g, '_'))}`,
+          category: 'gear',
+          rarity: 'rare',
+          compressionFamily: null,
+          compressionTier: null,
+          baseUnits: 1,
+          iconFile: null,
+          updatedAt: now,
+        });
+        knownIds.add(itemId);
+        changed = true;
+      }
+      const existing = recipesById.get(itemId);
+      if (!existing || (existing.forgeTimeSec <= 0 && forgeTimeSec > 0)) {
+        const rec = {
+          itemId,
+          recipeType: 'forge' as const,
+          forgeTimeSec,
+          outputQty: 1,
+          upgradesFrom: null,
+          hotmReq: null,
+          ingredients: existing?.ingredients ?? [],
+          source: 'wiki' as const,
+          isManualOverride: false,
+          updatedAt: now,
+        };
+        this.db.upsertRecipe(rec);
+        recipesById.set(itemId, rec);
+        changed = true;
+      }
+    }
+    return changed;
+  }
 
   public start(): void {
     if (this.timer) return;
@@ -399,6 +481,7 @@ export class ProfileSyncService {
         }
         return prev;
       }
+      this.registerUnknownForgeItems(data.forgeProcesses);
       const items = this.db.getAllItems();
       const recipes = this.db.getAllRecipes();
       const itemsById = new Map(items.map((it) => [it.id, it]));
@@ -590,10 +673,11 @@ export class ProfileSyncService {
                 concurrency: 4,
               });
               const mQuickForge = extractQuickForgeLevel(mData.miningStats);
+              const addedForgeItems = this.registerUnknownForgeItems(mData.forgeProcesses);
               const mSlots = parseSkyBlockForgeProcesses({
                 rawProcesses: mData.forgeProcesses,
-                items,
-                recipes,
+                items: addedForgeItems ? this.db.getAllItems() : items,
+                recipes: addedForgeItems ? this.db.getAllRecipes() : recipes,
                 quickForgeLevel: mQuickForge ?? 0,
                 moltenForgeActive: settings.moltenForgeActive,
               });
