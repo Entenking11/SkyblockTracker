@@ -22,6 +22,10 @@ Desktop tracker for **Hypixel SkyBlock** mining &amp; forging (Windows). Just ra
   <a href="#deutsch">Deutsch</a>
 </p>
 
+<br />
+
+<img src="docs/screenshots/ziele-dunkel.png" alt="Goals tab: your goals on the left, everything still needed on the right" width="860" />
+
 </div>
 
 <br />
@@ -34,7 +38,7 @@ Desktop tracker for **Hypixel SkyBlock** mining &amp; forging (Windows). Just ra
     </td>
     <td width="25%" align="center" valign="top">
       <strong>Track</strong><br /><br />
-      <sub>Syncs your items via your Minecraft IGN (no API key), or enter numbers manually offline.</sub>
+      <sub>Syncs your items via your Minecraft IGN (no API key), live while Minecraft runs, or enter numbers manually offline.</sub>
     </td>
     <td width="25%" align="center" valign="top">
       <strong>Forge Timers</strong><br /><br />
@@ -53,25 +57,26 @@ Desktop tracker for **Hypixel SkyBlock** mining &amp; forging (Windows). Just ra
 
 <div align="center">
 
-<h3>The Forge</h3>
-<p><sub>1–7 Forge slots with offline countdowns, Mayor Cole toggle (-25%) and missing forge parts.</sub></p>
-<img src="docs/screenshots/forge.png" alt="The Forge" width="660" />
+<h3>Where your stock comes from</h3>
+<p><sub>Click any material to see how your total is made up: Diamonds, Enchanted Diamonds, Blocks and forged parts, each on its own line.</sub></p>
+<img src="docs/screenshots/seitenleiste-diamant.png" alt="Item detail panel with stock breakdown" width="760" />
 
 <br /><br />
-<hr />
-<br />
 
-<h3>Storage &amp; Wardrobe</h3>
-<p><sub>Armor sets + enchants in a Hypixel-style Wardrobe view, with searchable &amp; collapsible item groups below.</sub></p>
-<img src="docs/screenshots/storage.png" alt="Storage &amp; Wardrobe" width="660" />
+<h3>Storage &amp; Gear</h3>
+<p><sub>Materials on the left, your Wardrobe sets and drills on the right.</sub></p>
+<img src="docs/screenshots/lager-dunkel.png" alt="Storage tab" width="760" />
 
 <br /><br />
-<hr />
-<br />
 
-<h3>Co-op View</h3>
-<p><sub>Check each Co-op member's running Forge slots, Quick Forge level, Mining Pets and storage.</sub></p>
-<img src="docs/screenshots/coop.png" alt="Co-op View" width="660" />
+<h3>Light mode &amp; accent colors</h3>
+<p><sub>Dark, light or follow Windows. Pick an accent: Mithril, Sapphire, Amethyst or Jade.</sub></p>
+<table>
+  <tr>
+    <td><img src="docs/screenshots/ziele-hell.png" alt="Goals tab in light mode" width="400" /></td>
+    <td><img src="docs/screenshots/lager-hell.png" alt="Storage tab in light mode" width="400" /></td>
+  </tr>
+</table>
 
 </div>
 
@@ -82,22 +87,22 @@ Desktop tracker for **Hypixel SkyBlock** mining &amp; forging (Windows). Just ra
 <table>
   <tr>
     <td width="50%" valign="top">
-      <p><strong>Goal List</strong></p>
-      <code>DR-X355</code> up to <code>Divan's Drill</code>, <code>Armor of Divan</code>, Forge-NPC gear categories, Pets (rarities + Kat upgrades) or custom Hypixel Wiki URLs.
+      <p><strong>Goals</strong></p>
+      <code>DR-X355</code> up to <code>Divan's Drill</code>, <code>Armor of Divan</code>, Forge-NPC gear, Pets (rarities + Kat upgrades) or any Hypixel Wiki URL. What is missing is split into <em>Mine</em> and <em>Forge</em>.
     </td>
     <td width="50%" valign="top">
       <p><strong>Profile Sync (No API Key)</strong></p>
-      Pulls Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, Forge slots, <code>Quick Forge</code> &amp; Pets just from your Minecraft name (on startup + optional 5-min auto-sync).
+      Pulls Inventory, Ender Chest, Backpacks, Sacks, Wardrobe, Forge slots, <code>Quick Forge</code> &amp; Pets just from your Minecraft name. Checks live while Minecraft runs, every 5 min otherwise.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <p><strong>Forge Planner (1–7 Slots)</strong></p>
-      Offline timestamp timers, <em>"What to forge next?"</em> check based on your real ingredients, plus Windows tray popups &amp; custom alert sounds.
+      Offline timestamp timers, a <em>"Start now"</em> list of parts you can forge with what you own, plus Windows tray popups &amp; custom alert sounds.
     </td>
     <td width="50%" valign="top">
       <p><strong>Storage &amp; Wardrobe</strong></p>
-      Compact grid with search, sort &amp; collapsible categories alongside your Wardrobe armor sets and enchants.
+      Searchable material list next to your Wardrobe sets and drills. Click an item to see which tiers your total is made of.
     </td>
   </tr>
   <tr>
@@ -107,7 +112,7 @@ Desktop tracker for **Hypixel SkyBlock** mining &amp; forging (Windows). Just ra
     </td>
     <td width="50%" valign="top">
       <p><strong>Setup &amp; Auto-Update</strong></p>
-      Short first-launch wizard, full offline manual mode, background updates via GitHub Releases and <strong>EN / DE</strong> language switch.
+      Short first-launch wizard, full offline manual mode, background updates via GitHub Releases, light/dark mode and <strong>EN / DE</strong> language switch.
     </td>
   </tr>
 </table>
@@ -144,7 +149,7 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
     </td>
     <td width="25%" align="center" valign="top">
       <strong>Fortschritt</strong><br /><br />
-      <sub>Synct deine Items per Minecraft-IGN (ohne API-Key) oder lässt dich Zahlen offline selbst eintragen.</sub>
+      <sub>Synct deine Items per Minecraft-IGN (ohne API-Key), live während Minecraft läuft, oder lässt dich Zahlen offline selbst eintragen.</sub>
     </td>
     <td width="25%" align="center" valign="top">
       <strong>Forge-Timer</strong><br /><br />
@@ -164,22 +169,22 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 <table>
   <tr>
     <td width="50%" valign="top">
-      <p><strong>Ziel-Liste</strong></p>
-      <code>DR-X355</code> bis <code>Divan's Drill</code>, <code>Armor of Divan</code>, Forge-NPC-Kategorien, Pets (Rarities + Kat-Upgrades) oder eigene Hypixel-Wiki-Links.
+      <p><strong>Ziele</strong></p>
+      <code>DR-X355</code> bis <code>Divan's Drill</code>, <code>Armor of Divan</code>, Forge-NPC-Kategorien, Pets (Rarities + Kat-Upgrades) oder eigene Hypixel-Wiki-Links. Was fehlt, ist in <em>Abbauen</em> und <em>Schmieden</em> aufgeteilt.
     </td>
     <td width="50%" valign="top">
       <p><strong>Profil-Sync ohne API-Key</strong></p>
-      Holt Inventar, Ender Chest, Backpacks, Sacks, Wardrobe, Forge-Slots, <code>Quick Forge</code> &amp; Pets nur über deinen Minecraft-Namen (beim Start + optional alle 5 Min.).
+      Holt Inventar, Ender Chest, Backpacks, Sacks, Wardrobe, Forge-Slots, <code>Quick Forge</code> &amp; Pets nur über deinen Minecraft-Namen. Live, solange Minecraft läuft, sonst alle 5 Min.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <p><strong>Forge-Planer (1–7 Slots)</strong></p>
-      Offline-Zeitstempel-Timer, Check für direkt schmiedbare Teile nach echtem Lagerbestand plus Tray-Popup &amp; wählbaren Signalton.
+      Offline-Zeitstempel-Timer, Liste „Jetzt starten“ mit Teilen, die du mit deinem Lager direkt schmieden kannst, plus Tray-Popup &amp; wählbaren Signalton.
     </td>
     <td width="50%" valign="top">
       <p><strong>Lager &amp; Wardrobe</strong></p>
-      Kompaktes Grid mit Suche, Sortierung &amp; einklappbaren Kategorien neben deinen Wardrobe-Sets inklusive Enchants.
+      Durchsuchbare Materialliste neben deinen Wardrobe-Sets und Drills. Ein Klick auf ein Item zeigt, aus welchen Stufen sich dein Bestand zusammensetzt.
     </td>
   </tr>
   <tr>
@@ -189,7 +194,7 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
     </td>
     <td width="50%" valign="top">
       <p><strong>Setup &amp; Auto-Update</strong></p>
-      Kurzer Assistent beim ersten Start, voller Offline-Modus, Hintergrund-Updates über GitHub Releases und Umschalter für <strong>DE / EN</strong>.
+      Kurzer Assistent beim ersten Start, voller Offline-Modus, Hintergrund-Updates über GitHub Releases, Hell/Dunkel-Modus mit wählbarer Akzentfarbe und Umschalter für <strong>DE / EN</strong>.
     </td>
   </tr>
 </table>
@@ -217,7 +222,7 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 <br />
 
 **Developer & AI Transparency**
-- I am new to programming, and this project was created largely with AI assistance using **Gemini (Carbon / Neon)** in order to build a genuinely useful tool for the Hypixel SkyBlock community.
+- I am new to programming, and this project was created largely with AI assistance using **Gemini (Carbon / Neon)** and **Claude** in order to build a genuinely useful tool for the Hypixel SkyBlock community.
 - At the same time, I have deep respect and appreciation for software developers and open-source maintainers who write, architect, and debug code by hand without AI. This project only exists thanks to the ecosystem, tools, and APIs built by them.
 
 **External APIs & Data Sources**
@@ -227,7 +232,7 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 
 **Third-Party Libraries & Stack**
 - **Desktop &amp; Packaging:** Electron, `electron-builder` (NSIS), `electron-updater`, `rcedit`
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, `lucide-react`
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, `lucide-react`, Inter &amp; Chakra Petch fonts (`@fontsource`, SIL Open Font License)
 - **Backend &amp; Storage:** Node.js, Express, SQLite (`better-sqlite3`)
 
 **Legal Disclaimer, Privacy & Non-Affiliation**
