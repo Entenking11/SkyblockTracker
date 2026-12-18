@@ -292,7 +292,8 @@ async function runSmokeTestIfRequested(dbPath: string, port: number): Promise<vo
 }
 
 async function bootstrap(): Promise<void> {
-  nativeTheme.themeSource = 'dark';
+  // Follow Windows so the in-app "System" theme option sees the real light/dark preference.
+  nativeTheme.themeSource = 'system';
   Menu.setApplicationMenu(null);
 
   // Grant desktop notifications cleanly inside Electron
