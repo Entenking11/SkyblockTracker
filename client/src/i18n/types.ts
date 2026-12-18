@@ -148,6 +148,21 @@ export interface TranslationDict {
     estimate: (days: number) => string;
     estimateTitle: (basedOnDays: number) => string;
   };
+  hotmPlanner: {
+    toggle: string;
+    perkLabel: string;
+    tier: (tier: number) => string;
+    currentLabel: string;
+    targetLabel: (max: number) => string;
+    powder: Record<'mithril' | 'gemstone' | 'glacite', string>;
+    costLine: (amount: string, powder: string) => string;
+    missing: (amount: string) => string;
+    enough: string;
+    available: (amount: string, powder: string) => string;
+    barLabel: (amount: string, powder: string) => string;
+    nothingNeeded: string;
+    source: string;
+  };
   materials: {
     searchPlaceholder: string;
     noRawMatches: string;

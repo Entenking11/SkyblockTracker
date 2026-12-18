@@ -1117,12 +1117,19 @@ export function extractMiningProfileStats(
     return null;
   }
 
+  const perkLevels: Record<string, number> = {};
+  for (const [key, value] of Object.entries(miningStats?.nodes ?? {})) {
+    const n = Number(value);
+    if (Number.isFinite(n) && n > 0) perkLevels[key] = Math.round(n);
+  }
+
   return {
     hotmLevel,
     potmLevel,
     mithrilPowder,
     gemstonePowder,
     glacitePowder,
+    perkLevels: Object.keys(perkLevels).length > 0 ? perkLevels : null,
   };
 }
 

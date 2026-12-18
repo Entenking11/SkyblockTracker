@@ -280,6 +280,8 @@ export interface MiningProfileStats {
   mithrilPowder: PowderStat | null;
   gemstonePowder: PowderStat | null;
   glacitePowder: PowderStat | null;
+  /** HotM perk levels by API node id (e.g. mining_speed: 44). */
+  perkLevels?: Record<string, number> | null;
 }
 
 export interface MayorStatus {

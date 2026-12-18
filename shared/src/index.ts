@@ -7,3 +7,4 @@ export * from './skyblockSync.js';
 export * from './pets.js';
 export * from './syncFreshness.js';
 export * from './history.js';
+export * from './hotmCosts.js';
