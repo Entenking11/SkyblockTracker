@@ -131,6 +131,15 @@ export interface TranslationDict {
     showForgeList: string;
     coopStorageTitle: string;
   };
+  inventoryApi: {
+    title: string;
+    missing: string;
+    steps: string[];
+    recheck: string;
+    delayNote: string;
+    lineText: string;
+    howTo: string;
+  };
   materials: {
     searchPlaceholder: string;
     noRawMatches: string;

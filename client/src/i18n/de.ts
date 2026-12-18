@@ -132,6 +132,15 @@ export const DE_TRANSLATIONS: TranslationDict = {
     showForgeList: 'Zur Forge-Liste',
     coopStorageTitle: 'Keine Lagerdaten',
   },
+  inventoryApi: {
+    title: 'Inventory API ist aus',
+    missing: 'Hypixel gibt deshalb nur Sacks und Forge heraus. Inventar, Truhen, Rucksäcke und Wardrobe fehlen hier. Die Forge-Timer laufen normal weiter.',
+    steps: ['SkyBlock Menu', 'Settings', 'API Settings', 'Inventory API: an'],
+    recheck: 'Erneut prüfen',
+    delayNote: 'Nach dem Einschalten braucht Hypixel bis zu 10 Min.',
+    lineText: 'Inventory API aus: Hier zählen nur deine Sacks.',
+    howTo: 'So schaltest du sie an',
+  },
   materials: {
     searchPlaceholder: 'Suchen...',
     noRawMatches: 'Keine Rohstoffe für den aktuellen Filter.',

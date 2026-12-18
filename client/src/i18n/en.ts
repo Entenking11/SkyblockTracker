@@ -132,6 +132,15 @@ export const EN_TRANSLATIONS: TranslationDict = {
     showForgeList: 'Show Forge list',
     coopStorageTitle: 'No storage data',
   },
+  inventoryApi: {
+    title: 'Inventory API is off',
+    missing: 'So Hypixel only shares Sacks and the Forge. Inventory, chests, backpacks and wardrobe are missing here. Forge timers keep working.',
+    steps: ['SkyBlock Menu', 'Settings', 'API Settings', 'Inventory API: on'],
+    recheck: 'Check again',
+    delayNote: 'After turning it on, Hypixel can take up to 10 min.',
+    lineText: 'Inventory API off: only your Sacks count here.',
+    howTo: 'How to turn it on',
+  },
   materials: {
     searchPlaceholder: 'Search...',
     noRawMatches: 'No raw materials match the current filter.',

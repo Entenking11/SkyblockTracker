@@ -9,6 +9,7 @@ import {
   type DrawerSelection,
 } from './components/ItemDetailDrawer';
 import { KpiBar } from './components/KpiBar';
+import { InventoryApiNotice } from './components/InventoryApiNotice';
 import { MaterialListView } from './components/MaterialListView';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { PoolView } from './components/PoolView';
@@ -436,6 +437,7 @@ function AppInner(
 
   const coopMembers = state.coopMembers ?? [];
   const isProfileLinked = Boolean(state.settings.skyblockUuid && state.settings.skyblockProfileId);
+  const inventoryApiOff = isProfileLinked && state.profileSyncStatus?.inventoryApiEnabled === false;
   const linkedProfileName = isProfileLinked
     ? state.settings.skyblockProfileName || state.settings.skyblockUsername || 'SkyBlock'
     : null;
@@ -561,7 +563,14 @@ function AppInner(
                 />
               </div>
 
-              <div className="xl:col-span-7 min-w-0">
+              <div className="xl:col-span-7 min-w-0 space-y-3">
+                {inventoryApiOff && (
+                  <InventoryApiNotice
+                    variant="line"
+                    rechecking={profileSyncing}
+                    onRecheck={() => void handleQuickSyncProfile()}
+                  />
+                )}
                 <MaterialListView
                   items={state.items}
                   rawMaterials={calculation.rawMaterials}
@@ -626,6 +635,13 @@ function AppInner(
           )}
 
           {/* TAB 3: Lager */}
+          {effectiveTab === 'pool' && inventoryApiOff && (
+            <InventoryApiNotice
+              variant="full"
+              rechecking={profileSyncing}
+              onRecheck={() => void handleQuickSyncProfile()}
+            />
+          )}
           {effectiveTab === 'pool' && (
             <PoolView
               items={state.items}
