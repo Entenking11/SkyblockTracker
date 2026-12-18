@@ -164,6 +164,9 @@ export const DE_TRANSLATIONS: TranslationDict = {
     nothingNeeded: 'Für dieses Ziel brauchst du kein Powder mehr.',
     source: 'Kosten laut Hypixel SkyBlock Wiki',
   },
+  compact: {
+    missingHeading: 'Fehlt am meisten',
+  },
   materials: {
     searchPlaceholder: 'Suchen...',
     noRawMatches: 'Keine Rohstoffe für den aktuellen Filter.',
@@ -423,6 +426,8 @@ export const DE_TRANSLATIONS: TranslationDict = {
     desktopSection: 'Desktop',
     minimizeToTrayLabel: 'Tray beim Schließen',
     minimizeToTrayHint: 'X minimiert ins Tray statt Beenden.',
+    compactLabel: 'Kompaktmodus',
+    compactHint: 'Nur eine schmale Ansicht mit dem Wichtigsten: Fortschritt, was am meisten fehlt, Forge-Timer.',
     forgeSection: 'The Forge',
     quickForgeLabel: 'Quick Forge',
     quickForgeLevel: (level, pct) => `Stufe ${level} (−${pct})`,

@@ -5,7 +5,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, Notification as ElectronNotification, session, shell, Tray } from 'electron';
 import { ensurePersistentDataPaths } from './dataMigration.js';
 import { DesktopUpdater } from './updater.js';
-import { loadWindowState, saveWindowState } from './windowState.js';
+import {
+  applyCompactMode,
+  COMPACT_MIN_HEIGHT,
+  COMPACT_MIN_WIDTH,
+  loadCompactState,
+  loadWindowState,
+  NORMAL_MIN_HEIGHT,
+  NORMAL_MIN_WIDTH,
+  saveWindowState,
+} from './windowState.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -324,14 +333,15 @@ async function bootstrap(): Promise<void> {
   if (process.env.TRACKER_SMOKE_TEST === '1') console.log('[smoke] tray created');
 
   const winState = loadWindowState(userDataDir);
+  const startCompact = loadCompactState(userDataDir).compact;
   const winIcon = resources.iconPath ? nativeImage.createFromPath(resources.iconPath) : null;
   mainWindow = new BrowserWindow({
     x: winState.x,
     y: winState.y,
     width: winState.width,
     height: winState.height,
-    minWidth: 820,
-    minHeight: 560,
+    minWidth: startCompact ? COMPACT_MIN_WIDTH : NORMAL_MIN_WIDTH,
+    minHeight: startCompact ? COMPACT_MIN_HEIGHT : NORMAL_MIN_HEIGHT,
     title: 'SkyBlock Mining & Forging Tracker',
     icon: winIcon && !winIcon.isEmpty() ? winIcon : (resources.iconPath ?? undefined),
     backgroundColor: '#121316',
@@ -431,6 +441,12 @@ ipcMain.on(
     }
   }
 );
+
+ipcMain.on('desktop:set-compact', (_event, compact: unknown) => {
+  if (typeof compact === 'boolean' && mainWindow && !mainWindow.isDestroyed()) {
+    applyCompactMode(app.getPath('userData'), mainWindow, compact);
+  }
+});
 
 ipcMain.on('desktop:tray-tooltip', (_event, tooltip: unknown) => {
   if (tray && !tray.isDestroyed() && typeof tooltip === 'string' && tooltip.trim()) {

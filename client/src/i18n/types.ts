@@ -163,6 +163,9 @@ export interface TranslationDict {
     nothingNeeded: string;
     source: string;
   };
+  compact: {
+    missingHeading: string;
+  };
   materials: {
     searchPlaceholder: string;
     noRawMatches: string;
@@ -383,6 +386,8 @@ export interface TranslationDict {
     desktopSection: string;
     minimizeToTrayLabel: string;
     minimizeToTrayHint: string;
+    compactLabel: string;
+    compactHint: string;
     forgeSection: string;
     quickForgeLabel: string;
     quickForgeLevel: (level: number, pct: string) => string;

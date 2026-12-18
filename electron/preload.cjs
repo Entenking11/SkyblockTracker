@@ -7,6 +7,9 @@ contextBridge.exposeInMainWorld('skyblockDesktop', {
     ipcRenderer.send('desktop:settings-changed', payload);
   },
   showNotification: (payload) => ipcRenderer.invoke('desktop:show-notification', payload),
+  setCompactMode: (compact) => {
+    ipcRenderer.send('desktop:set-compact', compact);
+  },
   setTrayTooltip: (tooltip) => {
     ipcRenderer.send('desktop:tray-tooltip', tooltip);
   },

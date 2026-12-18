@@ -164,6 +164,9 @@ export const EN_TRANSLATIONS: TranslationDict = {
     nothingNeeded: 'This target needs no more powder.',
     source: 'Costs from the Hypixel SkyBlock Wiki',
   },
+  compact: {
+    missingHeading: 'Most missing',
+  },
   materials: {
     searchPlaceholder: 'Search...',
     noRawMatches: 'No raw materials match the current filter.',
@@ -423,6 +426,8 @@ export const EN_TRANSLATIONS: TranslationDict = {
     desktopSection: 'Desktop',
     minimizeToTrayLabel: 'Minimize to tray on close',
     minimizeToTrayHint: 'X minimizes to tray instead of quitting.',
+    compactLabel: 'Compact mode',
+    compactHint: 'One narrow view with the essentials: progress, what is missing most, Forge timers.',
     forgeSection: 'The Forge',
     quickForgeLabel: 'Quick Forge',
     quickForgeLevel: (level, pct) => `Lv. ${level} (−${pct})`,

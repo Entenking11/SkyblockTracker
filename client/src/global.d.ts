@@ -30,6 +30,7 @@ export interface SkyblockDesktopBridge {
     body: string;
     silent?: boolean;
   }) => Promise<{ ok: boolean; reason?: string }>;
+  setCompactMode?: (compact: boolean) => void;
   setTrayTooltip?: (tooltip: string) => void;
   getAppVersion?: () => Promise<string>;
   getUpdateStatus?: () => Promise<DesktopUpdateState | null>;

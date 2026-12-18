@@ -22,6 +22,8 @@ interface SettingsModalProps {
   open: boolean;
   settings: AppSettings;
   syncStatus: SyncStatus;
+  compactMode?: boolean;
+  onCompactModeChange?: (on: boolean) => void;
   profileSyncStatus?: ProfileSyncStatus;
   updateState?: DesktopUpdateState | null;
   onCheckForUpdates?: () => Promise<void>;
@@ -43,6 +45,8 @@ export function SettingsModal({
   onUpdateSettings,
   onRefreshState,
   theme,
+  compactMode,
+  onCompactModeChange,
   onClose,
 }: SettingsModalProps) {
   const { lang, t, formatQfPct, formatTotalQfPct } = useI18n();
@@ -324,6 +328,20 @@ export function SettingsModal({
             {/* Appearance */}
             <section className="px-4 py-4 rounded-xl bg-sky-elevated">
               <AppearancePicker theme={theme} />
+              {onCompactModeChange && (
+                <label className="mt-4 pt-3 border-t border-sky-border grid grid-cols-[1fr_auto] items-center gap-3 cursor-pointer">
+                  <div>
+                    <div className="text-sm text-slate-200">{t.settings.compactLabel}</div>
+                    <div className="text-[11px] text-slate-500">{t.settings.compactHint}</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(compactMode)}
+                    onChange={(e) => onCompactModeChange(e.target.checked)}
+                    className="rounded border-slate-600 bg-slate-800 text-teal-500 focus:ring-teal-500"
+                  />
+                </label>
+              )}
             </section>
 
             {/* Allgemein & Desktop */}

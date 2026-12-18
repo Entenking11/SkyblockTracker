@@ -11,6 +11,8 @@ import {
 import { KpiBar } from './components/KpiBar';
 import { InventoryApiNotice } from './components/InventoryApiNotice';
 import { MaterialListView } from './components/MaterialListView';
+import { CompactView } from './components/CompactView';
+import { useCompactMode } from './hooks/useCompactMode';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { PoolView } from './components/PoolView';
 import { ToastContainer, type ToastItem } from './components/ToastContainer';
@@ -155,6 +157,7 @@ function AppInner(
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
   const [tabZoom, setTabZoom] = useState<Record<MainNavTab, number>>(loadSavedTabZoom);
   const theme = useTheme();
+  const [compactMode, setCompactMode] = useCompactMode();
 
   const coopMembersCount = state?.coopMembers?.length ?? 0;
   const effectiveTab: MainNavTab = activeTab === 'coop' && coopMembersCount === 0 ? 'goals' : activeTab;
@@ -483,6 +486,7 @@ function AppInner(
     <div className="min-h-screen bg-sky-bg text-slate-100 isolate">
       <div className="app-backdrop" aria-hidden="true" />
       <TopNav
+        compact={compactMode}
         activeTab={effectiveTab}
         activeSlotsCount={calculation.kpis.activeSlotsCount}
         unlockedSlotsCount={calculation.kpis.unlockedSlotsCount}
@@ -502,9 +506,24 @@ function AppInner(
       />
 
       <main
-        className="w-full max-w-[1280px] xl:max-w-[1380px] 2xl:max-w-[1660px] min-[1850px]:max-w-[1820px] mx-auto px-5 sm:px-8 pt-6 pb-12 space-y-6 overflow-x-clip"
-        style={activeZoom !== 1 ? ({ zoom: activeZoom } as CSSProperties) : undefined}
+        className={`w-full mx-auto pt-6 pb-12 space-y-6 overflow-x-clip ${
+          compactMode
+            ? 'max-w-[640px] px-4'
+            : 'max-w-[1280px] xl:max-w-[1380px] 2xl:max-w-[1660px] min-[1850px]:max-w-[1820px] px-5 sm:px-8'
+        }`}
+        style={!compactMode && activeZoom !== 1 ? ({ zoom: activeZoom } as CSSProperties) : undefined}
       >
+        {compactMode ? (
+          <CompactView
+            calculation={calculation}
+            items={state.items}
+            slots={state.activeForgeSlots}
+            unlockedSlots={state.settings.unlockedForgeSlots}
+            history={focusedGoalId ? undefined : state.history}
+            onOpenAddGoal={() => setAddGoalOpen(true)}
+          />
+        ) : (
+        <>
         {effectiveTab !== 'pool' && effectiveTab !== 'coop' && (
           <KpiBar
             kpis={calculation.kpis}
@@ -674,6 +693,8 @@ function AppInner(
             />
           )}
         </div>
+        </>
+        )}
       </main>
 
       {/* Right Side-Drawer */}
@@ -792,6 +813,8 @@ function AppInner(
         onUpdateSettings={updateSettingsOptimistic}
         onRefreshState={refresh}
         theme={theme}
+        compactMode={compactMode}
+        onCompactModeChange={setCompactMode}
         onClose={() => setSettingsOpen(false)}
       />
 

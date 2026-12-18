@@ -22,6 +22,8 @@ interface TopNavProps {
   minecraftRunning?: boolean | null;
   adaptiveAutoSync?: boolean;
   onQuickSyncProfile?: () => void;
+  /** Compact mode: no tabs, just status and settings. */
+  compact?: boolean;
 }
 
 /** "gerade eben" / "vor 3 Min." — freshness is what the player cares about, not the clock time. */
@@ -53,6 +55,7 @@ export function TopNav({
   minecraftRunning = null,
   adaptiveAutoSync = true,
   onQuickSyncProfile,
+  compact = false,
 }: TopNavProps) {
   const { lang, t } = useI18n();
   const now = useNow(15_000);
@@ -146,6 +149,7 @@ export function TopNav({
           </span>
         </div>
 
+        {compact ? <div className="flex-1" /> : (
         <nav className="flex items-stretch h-full gap-1 electron-no-drag mx-auto" aria-label={t.app.shortTitle}>
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -181,9 +185,10 @@ export function TopNav({
             );
           })}
         </nav>
+        )}
 
         <div className="flex items-center gap-1 shrink-0 electron-no-drag">
-          {onOpenCommandMenu && (
+          {onOpenCommandMenu && !compact && (
             <button
               type="button"
               onClick={onOpenCommandMenu}
@@ -214,7 +219,7 @@ export function TopNav({
                   </>
                 )}
               </span>
-              <span className="font-medium text-slate-100 truncate max-w-[140px] xl:max-w-[220px] hidden md:inline">
+              <span className={`font-medium text-slate-100 truncate max-w-[140px] xl:max-w-[220px] ${compact ? 'hidden' : 'hidden md:inline'}`}>
                 {profileLabel}
               </span>
               <span className={`tabular-nums whitespace-nowrap ${statusTextClass}`}>{syncStatusText}</span>
