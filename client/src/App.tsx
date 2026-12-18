@@ -621,6 +621,7 @@ function AppInner(
                 await updateSettingsOptimistic({ moltenForgeManualOverride: null });
                 pushToast({ type: 'info', text: t.forge.coleAutoResetToast });
               }}
+              onSyncNow={() => void handleQuickSyncProfile()}
             />
           )}
 
@@ -636,6 +637,7 @@ function AppInner(
               isProfileLinked={isProfileLinked}
               selectedItem={drawerSelection}
               onSelectItem={navigateToDrawer}
+              onSyncNow={() => void handleQuickSyncProfile()}
             />
           )}
 

@@ -117,6 +117,20 @@ export interface TranslationDict {
     youLabel: string;
     inForgeTag: (qty: number) => string;
   };
+  empty: {
+    goalsTitle: string;
+    moreGoalsText: string;
+    moreGoalsButton: string;
+    forgeTitle: string;
+    forgeLinkedText: string;
+    forgeManualText: string;
+    refreshButton: string;
+    storageTitle: string;
+    mineDoneTitle: string;
+    forgeDoneTitle: string;
+    showForgeList: string;
+    coopStorageTitle: string;
+  };
   materials: {
     searchPlaceholder: string;
     noRawMatches: string;

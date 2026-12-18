@@ -10,6 +10,7 @@ import {
   type RecipeDefinition,
 } from '@skyblock-tracker/shared';
 import { useI18n } from '../i18n/I18nContext';
+import { EmptyState } from './EmptyState';
 import { ItemIcon } from './ItemIcon';
 
 interface GoalsBarProps {
@@ -101,14 +102,17 @@ export function GoalsBar({
         </div>
 
         {openGoals.length === 0 ? (
-          <div className="panel px-6 py-10 flex flex-col items-center justify-center text-center gap-4">
-            <Target className="w-6 h-6 text-teal-400" aria-hidden="true" />
-            <p className="text-base text-slate-300 max-w-sm">{t.goals.emptyText}</p>
-            <button type="button" onClick={onOpenAddGoal} className="btn-primary">
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              {t.goals.addGoalButton}
-            </button>
-          </div>
+          <EmptyState
+            art="goals"
+            title={t.empty.goalsTitle}
+            text={t.goals.emptyText}
+            action={
+              <button type="button" onClick={onOpenAddGoal} className="btn-primary">
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                {t.goals.addGoalButton}
+              </button>
+            }
+          />
         ) : (
           <div className="panel p-1.5 space-y-0.5">
             {openGoals.map((goal) => {
@@ -227,6 +231,21 @@ export function GoalsBar({
               );
             })}
           </div>
+        )}
+
+        {/* Few goals leave the column mostly empty next to the long list on the right */}
+        {openGoals.length > 0 && openGoals.length <= 2 && (
+          <EmptyState
+            art="goals"
+            variant="quiet"
+            text={t.empty.moreGoalsText}
+            action={
+              <button type="button" onClick={onOpenAddGoal} className="btn-subtle">
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                {t.empty.moreGoalsButton}
+              </button>
+            }
+          />
         )}
 
         {/* Collapsible Archive */}

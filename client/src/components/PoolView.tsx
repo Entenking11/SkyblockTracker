@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, Search, Shield, Wrench } from 'lucide-react';
+import { ChevronRight, RefreshCw, Search, Shield, Wrench } from 'lucide-react';
+import { EmptyState } from './EmptyState';
 import {
   classifyStorageCategory,
   formatCompactPoolEntry,
@@ -41,6 +42,7 @@ interface PoolViewProps {
   isProfileLinked?: boolean;
   selectedItem: DrawerSelection | null;
   onSelectItem: (sel: DrawerSelection) => void;
+  onSyncNow?: () => void;
 }
 
 const COLLAPSED_CATS_KEY = 'skyblock_pool_collapsed_categories';
@@ -229,6 +231,7 @@ export function PoolView({
   isProfileLinked = false,
   selectedItem,
   onSelectItem,
+  onSyncNow,
 }: PoolViewProps) {
   const { lang, t } = useI18n();
   const [search, setSearch] = useState('');
@@ -505,7 +508,21 @@ export function PoolView({
         {/* Materials: one quiet list per category */}
         <section className={`min-w-0 space-y-5 ${hasGear ? 'xl:col-span-8' : ''}`}>
           {entries.length === 0 ? (
-            !hasGear && <div className="panel px-6 py-10 text-center text-base text-slate-400">{t.pool.emptyText}</div>
+            !hasGear && (
+              <EmptyState
+                art="storage"
+                title={t.empty.storageTitle}
+                text={t.pool.emptyText}
+                action={
+                  isProfileLinked && onSyncNow ? (
+                    <button type="button" onClick={onSyncNow} className="btn-subtle">
+                      <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                      {t.empty.refreshButton}
+                    </button>
+                  ) : undefined
+                }
+              />
+            )
           ) : (
             <StorageList
               groups={categoryGroups.map(([cat, catEntries]) => ({

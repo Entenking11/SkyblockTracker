@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCheck, Flame, Play, RotateCcw } from 'lucide-react';
+import { CheckCheck, Flame, Play, RefreshCw, RotateCcw } from 'lucide-react';
 import type {
   ActiveForgeSlot,
   ForgeRecommendation,
@@ -8,6 +8,7 @@ import type {
 } from '@skyblock-tracker/shared';
 import { useNow } from '../hooks/useNow';
 import { useI18n } from '../i18n/I18nContext';
+import { EmptyState } from './EmptyState';
 import { ForgeSlotCard } from './ForgeSlotCard';
 import type { DrawerSelection } from './ItemDetailDrawer';
 import { ItemIcon } from './ItemIcon';
@@ -30,6 +31,7 @@ interface ForgeViewProps {
   onCancelSlot: (slotId: string, refund: boolean) => Promise<void>;
   onToggleMoltenForge: (active: boolean) => Promise<void>;
   onResetMoltenForgeAuto?: () => Promise<void>;
+  onSyncNow?: () => void;
 }
 
 export function ForgeView({
@@ -49,6 +51,7 @@ export function ForgeView({
   onCancelSlot,
   onToggleMoltenForge,
   onResetMoltenForgeAuto,
+  onSyncNow,
 }: ForgeViewProps) {
   const { t, formatDur } = useI18n();
   const nowMs = useNow(1000);
@@ -139,6 +142,21 @@ export function ForgeView({
               </div>
             </div>
 
+            {slots.length === 0 ? (
+              <EmptyState
+                art="forge"
+                title={t.empty.forgeTitle}
+                text={isProfileLinked ? t.empty.forgeLinkedText : t.empty.forgeManualText}
+                action={
+                  isProfileLinked && onSyncNow ? (
+                    <button type="button" onClick={onSyncNow} className="btn-subtle">
+                      <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                      {t.empty.refreshButton}
+                    </button>
+                  ) : undefined
+                }
+              />
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2 min-[1850px]:grid-cols-3 gap-2">
               {slotNumbers.map((slotNum) => {
                 const active = slotsByNumber.get(slotNum);
@@ -174,6 +192,7 @@ export function ForgeView({
                 );
               })}
             </div>
+            )}
           </section>
         </div>
 

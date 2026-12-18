@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Flame, Info, PawPrint, Search, X } from 'lucide-react';
+import { EmptyState } from './EmptyState';
 import {
   classifyStorageCategory,
   deriveMaxForgeSlots,
@@ -498,7 +499,7 @@ export function CoopView({ members, selfMember, items, recipes, selectedItem, on
         <section className="xl:col-span-8 min-w-0">
           {storageEntries.length === 0 ? (
             selectedMember.inventoryApiEnabled && (
-              <div className="panel px-6 py-10 text-center text-base text-slate-400">{t.coop.emptyStorage}</div>
+              <EmptyState art="coop" title={t.empty.coopStorageTitle} text={t.coop.emptyStorage} />
             )
           ) : (
             <StorageList

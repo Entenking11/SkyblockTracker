@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, Hammer, Pickaxe, Search } from 'lucide-react';
+import { EmptyState } from './EmptyState';
 import {
   formatCompactNumber,
   formatMultiTierBreakdown,
@@ -132,14 +133,29 @@ export function MaterialListView({ items, rawMaterials, forgeSteps, selectedItem
   let body: ReactNode;
   if (rows.length === 0) {
     body = (
-      <div className="px-6 py-10 flex flex-col items-center gap-4 text-center text-base text-slate-300">
-        <span>{q ? t.materials.noRawMatches : step === 'mine' ? t.materials.emptyMine : t.materials.emptyForge}</span>
-        {q && (
+      q ? (
+        <div className="px-6 py-10 flex flex-col items-center gap-4 text-center text-base text-slate-300">
+          <span>{t.materials.noRawMatches}</span>
           <button type="button" onClick={() => setSearch('')} className="btn-subtle">
             {t.materials.resetFilters}
           </button>
-        )}
-      </div>
+        </div>
+      ) : (
+        <EmptyState
+          art="done"
+          variant="quiet"
+          className="m-3"
+          title={step === 'mine' ? t.empty.mineDoneTitle : t.empty.forgeDoneTitle}
+          text={step === 'mine' ? t.materials.emptyMine : t.materials.emptyForge}
+          action={
+            step === 'mine' && forgeRows.length > 0 ? (
+              <button type="button" onClick={() => setStep('forge')} className="btn-subtle">
+                {t.empty.showForgeList}
+              </button>
+            ) : undefined
+          }
+        />
+      )
     );
   } else {
     const grouped =
