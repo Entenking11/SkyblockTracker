@@ -36,7 +36,7 @@ Pick what you want to build, and the tracker tells you exactly what is still mis
 Updates install in the background. Your data stays on your PC.
 
 > [!NOTE]
-> Windows SmartScreen might show up on first start since the exe has no paid code-signing cert (*More info -> Run anyway*).
+> Windows SmartScreen might show up on first start because the installer is not code-signed yet (*More info -> Run anyway*). Signing is prepared, see [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
 
 ## Screenshots
 
@@ -134,7 +134,7 @@ Wähl aus, was du bauen willst, und der Tracker zeigt dir genau, was noch fehlt,
 Updates installieren sich im Hintergrund. Deine Daten bleiben auf deinem PC.
 
 > [!NOTE]
-> Da die Exe kein bezahltes Zertifikat hat, meldet sich beim ersten Start evtl. Windows SmartScreen (*Weitere Informationen -> Trotzdem ausführen*).
+> Da der Installer noch nicht signiert ist, meldet sich beim ersten Start evtl. Windows SmartScreen (*Weitere Informationen -> Trotzdem ausführen*). Das Signieren ist vorbereitet, siehe [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
 
 ### Features
 

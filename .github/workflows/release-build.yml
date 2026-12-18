@@ -1,0 +1,92 @@
+# Builds the Windows installer on GitHub-hosted runners (required for SignPath's free OSS signing).
+# Runs only when started by hand (Actions tab -> Release build -> Run workflow), so it never
+# competes with a release made locally.
+#
+# Signing stays off until the repository variable SIGNPATH_ENABLED is "true". See docs/CODE_SIGNING.md.
+name: Release build
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft-release:
+        description: Create a draft GitHub release with the installer
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # only used for the optional draft release
+  actions: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      SIGNING: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run desktop:build
+
+      - name: Read version
+        id: version
+        shell: bash
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload unsigned installer for signing
+        if: env.SIGNING == 'true'
+        id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-installer
+          path: dist-desktop/SkyBlock-Mining-Tracker-Setup-${{ steps.version.outputs.version }}.exe
+          if-no-files-found: error
+
+      - name: Sign installer (SignPath)
+        if: env.SIGNING == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist-desktop/signed
+
+      - name: Use signed installer and refresh update metadata
+        if: env.SIGNING == 'true'
+        shell: bash
+        run: |
+          cp dist-desktop/signed/*.exe dist-desktop/
+          node electron/scripts/refresh-update-metadata.mjs dist-desktop
+
+      - name: Keep release files
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ steps.version.outputs.version }}
+          path: |
+            dist-desktop/SkyBlock-Mining-Tracker-Setup-${{ steps.version.outputs.version }}.exe
+            dist-desktop/SkyBlock-Mining-Tracker-Setup-${{ steps.version.outputs.version }}.exe.blockmap
+            dist-desktop/latest.yml
+          if-no-files-found: error
+
+      - name: Create draft release
+        if: inputs.draft-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$V" --draft --target "$GITHUB_SHA" --title "v$V" \
+            --notes "Built by GitHub Actions. Signed: $SIGNING" \
+            "dist-desktop/SkyBlock-Mining-Tracker-Setup-$V.exe" \
+            "dist-desktop/SkyBlock-Mining-Tracker-Setup-$V.exe.blockmap" \
+            dist-desktop/latest.yml
