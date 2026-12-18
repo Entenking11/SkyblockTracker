@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  type DailySnapshot,
   applyQuickForge,
   DEFAULT_SETTINGS,
   SEED_ITEMS,
@@ -176,6 +177,16 @@ export class TrackerDatabase {
       CREATE TABLE IF NOT EXISTS settings (
         key TEXT PRIMARY KEY,
         value_json TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS daily_snapshots (
+        day TEXT PRIMARY KEY,
+        progress_pct REAL,
+        goals_key TEXT NOT NULL DEFAULT '',
+        mithril_powder REAL,
+        gemstone_powder REAL,
+        glacite_powder REAL,
+        updated_at INTEGER NOT NULL
       );
 
       CREATE TABLE IF NOT EXISTS wiki_forge_durations (
@@ -890,6 +901,34 @@ export class TrackerDatabase {
     this.db
       .prepare(`INSERT INTO settings (key, value_json) VALUES ('sync_status', ?) ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json`)
       .run(JSON.stringify(status));
+  }
+
+  public upsertDailySnapshot(s: DailySnapshot): void {
+    this.db
+      .prepare(
+        `INSERT INTO daily_snapshots (day, progress_pct, goals_key, mithril_powder, gemstone_powder, glacite_powder, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(day) DO UPDATE SET progress_pct = excluded.progress_pct, goals_key = excluded.goals_key,
+           mithril_powder = excluded.mithril_powder, gemstone_powder = excluded.gemstone_powder,
+           glacite_powder = excluded.glacite_powder, updated_at = excluded.updated_at`
+      )
+      .run(s.day, s.progressPct, s.goalsKey, s.mithrilPowder, s.gemstonePowder, s.glacitePowder, s.updatedAt);
+    // Keep the table tiny: only what the UI can show.
+    this.db.prepare(`DELETE FROM daily_snapshots WHERE day NOT IN (SELECT day FROM daily_snapshots ORDER BY day DESC LIMIT 60)`).run();
+  }
+
+  /** Most recent `days` rows, oldest first. */
+  public getDailySnapshots(days: number): DailySnapshot[] {
+    const rows = this.db.prepare(`SELECT * FROM daily_snapshots ORDER BY day DESC LIMIT ?`).all(days);
+    return rows.reverse().map((r) => ({
+      day: r.day,
+      progressPct: r.progress_pct,
+      goalsKey: r.goals_key,
+      mithrilPowder: r.mithril_powder,
+      gemstonePowder: r.gemstone_powder,
+      glacitePowder: r.glacite_powder,
+      updatedAt: r.updated_at,
+    }));
   }
 
   public getForgeDurationsMap(): Map<string, { itemName: string; forgeTimeSec: number; updatedAt: number }> {

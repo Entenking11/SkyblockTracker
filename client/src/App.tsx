@@ -509,6 +509,7 @@ function AppInner(
           <KpiBar
             kpis={calculation.kpis}
             onJumpToForge={() => navigateToTab('forge')}
+            history={focusedGoalId ? undefined : state.history}
           />
         )}
 

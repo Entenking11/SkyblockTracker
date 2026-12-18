@@ -141,6 +141,14 @@ export const EN_TRANSLATIONS: TranslationDict = {
     lineText: 'Inventory API off: only your Sacks count here.',
     howTo: 'How to turn it on',
   },
+  history: {
+    rangeLabel: (days) => `${days} days`,
+    toggleTitle: 'Switch between 7 and 30 days',
+    chartLabel: (days, change) => `Progress over the last ${days} days: ${change} points`,
+    change: (points) => `${points} pts`,
+    estimate: (days) => `≈ ${days} ${days === 1 ? 'day' : 'days'} at this pace`,
+    estimateTitle: (n) => `Rough estimate from ${n} days with the same goals. Changes as your pace changes.`,
+  },
   materials: {
     searchPlaceholder: 'Search...',
     noRawMatches: 'No raw materials match the current filter.',

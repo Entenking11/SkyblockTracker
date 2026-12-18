@@ -140,6 +140,14 @@ export interface TranslationDict {
     lineText: string;
     howTo: string;
   };
+  history: {
+    rangeLabel: (days: number) => string;
+    toggleTitle: string;
+    chartLabel: (days: number, change: string) => string;
+    change: (points: string) => string;
+    estimate: (days: number) => string;
+    estimateTitle: (basedOnDays: number) => string;
+  };
   materials: {
     searchPlaceholder: string;
     noRawMatches: string;

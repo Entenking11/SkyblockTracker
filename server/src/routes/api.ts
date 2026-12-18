@@ -20,6 +20,7 @@ import {
   type ItemDefinition,
   type ItemRarity,
   type RecipeDefinition,
+  HISTORY_DAYS,
 } from '@skyblock-tracker/shared';
 import type { TrackerDatabase } from '../db/database.js';
 import type { ServerEventBus } from '../events/eventBus.js';
@@ -28,6 +29,7 @@ import type { SyncScheduler } from '../wiki/syncScheduler.js';
 import type { WikiImporter } from '../wiki/wikiImporter.js';
 import type { MayorSyncService } from '../skyblock/mayorSyncService.js';
 import type { ProfileSyncService } from '../skyblock/profileSyncService.js';
+import { DailySnapshotRecorder } from '../history/dailySnapshotRecorder.js';
 import {
   addGoalSchema,
   backupImportSchema,
@@ -75,6 +77,7 @@ export function createApiRouter(deps: {
 }): Router {
   const { db, importer, iconCache, scheduler, profileSync, mayorSync, eventBus } = deps;
   const router = Router();
+  const historyRecorder = new DailySnapshotRecorder(db);
 
   router.get('/health', (_req, res) => {
     res.json({ ok: true, timestamp: Date.now() });
@@ -89,6 +92,7 @@ export function createApiRouter(deps: {
   });
 
   router.get('/state', (_req, res) => {
+    historyRecorder.maybeRecord();
     res.json({
       items: db.getAllItems(),
       recipes: db.getAllRecipes(),
@@ -106,6 +110,7 @@ export function createApiRouter(deps: {
       settings: db.getSettings(),
       syncStatus: db.getSyncStatus(),
       profileSyncStatus: profileSync.getRuntimeProfileSyncStatus(),
+      history: db.getDailySnapshots(HISTORY_DAYS),
     });
   });
 

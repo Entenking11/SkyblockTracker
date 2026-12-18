@@ -141,6 +141,14 @@ export const DE_TRANSLATIONS: TranslationDict = {
     lineText: 'Inventory API aus: Hier zählen nur deine Sacks.',
     howTo: 'So schaltest du sie an',
   },
+  history: {
+    rangeLabel: (days) => `${days} Tage`,
+    toggleTitle: 'Zwischen 7 und 30 Tagen wechseln',
+    chartLabel: (days, change) => `Fortschritt der letzten ${days} Tage: ${change} Prozentpunkte`,
+    change: (points) => `${points} %-Pkt.`,
+    estimate: (days) => `≈ ${days} ${days === 1 ? 'Tag' : 'Tage'} bei diesem Tempo`,
+    estimateTitle: (n) => `Grobe Schätzung aus ${n} Tagen mit denselben Zielen. Ändert sich, sobald du schneller oder langsamer wirst.`,
+  },
   materials: {
     searchPlaceholder: 'Suchen...',
     noRawMatches: 'Keine Rohstoffe für den aktuellen Filter.',

@@ -396,6 +396,8 @@ export interface TrackerStatePayload {
   settings: AppSettings;
   syncStatus: SyncStatus;
   profileSyncStatus: ProfileSyncStatus;
+  /** Last 30 days, oldest first. */
+  history?: import('./history.js').DailySnapshot[];
 }
 
 export interface BackupPayload {

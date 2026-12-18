@@ -1,13 +1,16 @@
-import type { CalculationKPIs } from '@skyblock-tracker/shared';
+import type { CalculationKPIs, DailySnapshot } from '@skyblock-tracker/shared';
 import { useI18n } from '../i18n/I18nContext';
+import { ProgressHistory } from './ProgressHistory';
 
 interface KpiBarProps {
   kpis: CalculationKPIs;
   onJumpToForge?: () => void;
+  /** Hidden while a single goal is focused: the history covers all active goals. */
+  history?: DailySnapshot[];
 }
 
 /** One quiet strip with the three numbers that matter; no card chrome per number. */
-export function KpiBar({ kpis, onJumpToForge }: KpiBarProps) {
+export function KpiBar({ kpis, onJumpToForge, history }: KpiBarProps) {
   const { lang, t, formatDur } = useI18n();
   const hasGoals = kpis.activeGoalsCount > 0;
   const pct = hasGoals ? Math.min(100, Math.max(0, kpis.overallProgressPct)) : 0;
@@ -40,6 +43,7 @@ export function KpiBar({ kpis, onJumpToForge }: KpiBarProps) {
             />
           </div>
         </div>
+        {hasGoals && history && <ProgressHistory history={history} />}
       </div>
 
       <div>

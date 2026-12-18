@@ -6,3 +6,4 @@ export * from './calculator.js';
 export * from './skyblockSync.js';
 export * from './pets.js';
 export * from './syncFreshness.js';
+export * from './history.js';
