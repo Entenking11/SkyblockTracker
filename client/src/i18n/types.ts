@@ -317,8 +317,10 @@ export interface TranslationDict {
     title: string;
     languageSection: string;
     languageLabel: string;
-    themeLabel: string;
-    themeOptions: Record<'system' | 'dark' | 'light', string>;
+    styleLabel: string;
+    styleOptions: Record<'klar' | 'mitternacht' | 'tief' | 'light', string>;
+    backgroundLabel: string;
+    backgroundOptions: Record<'glow' | 'dots' | 'grain' | 'crystal' | 'contours' | 'grid' | 'none', string>;
     accentLabel: string;
     accentOptions: Record<'mithril' | 'saphir' | 'amethyst' | 'jade', string>;
     langDe: string;
@@ -420,6 +422,7 @@ export interface TranslationDict {
     finishingBtn: string;
     steps: {
       language: string;
+      look: string;
       profile: string;
       forge: string;
       app: string;
@@ -428,6 +431,8 @@ export interface TranslationDict {
     languageSubtitle: string;
     langDeDesc: string;
     langEnDesc: string;
+    lookTitle: string;
+    lookSubtitle: string;
     profileTitle: string;
     profileSubtitle: string;
     profileSyncingNote: string;

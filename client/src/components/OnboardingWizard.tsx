@@ -1,27 +1,14 @@
 import { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bell,
-  Check,
-  Flame,
-  Globe,
-  Loader2,
-  Pickaxe,
-  RefreshCw,
-  UserCheck,
-  Volume2,
-} from 'lucide-react';
-import type {
-  AppSettings,
-  ProfileSyncStatus,
-  SkyBlockProfileSummary,
-} from '@skyblock-tracker/shared';
+import { ArrowLeft, ArrowRight, Check, Loader2, Pickaxe, RefreshCw, Volume2 } from 'lucide-react';
+import type { AppSettings, ProfileSyncStatus, SkyBlockProfileSummary } from '@skyblock-tracker/shared';
 import { api } from '../api/client';
 import { useI18n } from '../i18n/I18nContext';
+import type { ThemeControls } from '../theme';
 import { playForgeReadyChime, sendDesktopNotification } from '../utils/rarity';
+import { AppearancePicker } from './AppearancePicker';
 
 interface OnboardingWizardProps {
+  theme: ThemeControls;
   settings: AppSettings;
   profileSyncStatus?: ProfileSyncStatus;
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
@@ -29,9 +16,45 @@ interface OnboardingWizardProps {
   onComplete: () => Promise<void>;
 }
 
-type WizardStepId = 'language' | 'profile' | 'forge' | 'app';
+type WizardStepId = 'language' | 'look' | 'profile' | 'forge' | 'app';
+
+const INPUT_CLASS =
+  'h-10 px-3 rounded-lg bg-sky-bg text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/60';
+
+function ToggleRow({
+  label,
+  hint,
+  checked,
+  onChange,
+  children,
+}: {
+  label: React.ReactNode;
+  hint?: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3">
+      <div className="min-w-0">
+        <div className="text-sm text-slate-200">{label}</div>
+        {hint && <div className="text-xs text-slate-400">{hint}</div>}
+      </div>
+      <div className="flex items-center gap-3 shrink-0">
+        {children}
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="w-4 h-4 accent-teal-500 cursor-pointer"
+        />
+      </div>
+    </div>
+  );
+}
 
 export function OnboardingWizard({
+  theme,
   settings,
   profileSyncStatus,
   onUpdateSettings,
@@ -53,12 +76,11 @@ export function OnboardingWizard({
 
   const isProfileLinked = Boolean(settings.skyblockUuid && settings.skyblockProfileId);
   const syncedQuickForge = profileSyncStatus?.syncedQuickForgeLevel ?? null;
-  const shouldSkipForgeStep =
-    isProfileLinked && syncedQuickForge !== null && settings.unlockedForgeSlots >= 7;
+  const shouldSkipForgeStep = isProfileLinked && syncedQuickForge !== null && settings.unlockedForgeSlots >= 7;
 
   const visibleSteps: WizardStepId[] = shouldSkipForgeStep
-    ? ['language', 'profile', 'app']
-    : ['language', 'profile', 'forge', 'app'];
+    ? ['language', 'look', 'profile', 'app']
+    : ['language', 'look', 'profile', 'forge', 'app'];
 
   const safeIdx = Math.min(stepIndex, visibleSteps.length - 1);
   const currentStep = visibleSteps[safeIdx];
@@ -81,14 +103,7 @@ export function OnboardingWizard({
     setSyncingProfile(true);
     setProfileError(null);
     try {
-      const status = await api.syncSkyBlockProfile({
-        uuid: override.uuid,
-        username: override.username,
-        profileId: override.profileId,
-        profileName: override.profileName,
-        profileGameMode: override.profileGameMode,
-        syncMode: settings.skyblockSyncMode,
-      });
+      const status = await api.syncSkyBlockProfile({ ...override, syncMode: settings.skyblockSyncMode });
       await onRefreshState();
       if (status.lastProfileSyncStatus === 'error' && status.lastProfileSyncMessage) {
         setProfileError(status.lastProfileSyncMessage);
@@ -98,6 +113,24 @@ export function OnboardingWizard({
     } finally {
       setSyncingProfile(false);
     }
+  };
+
+  const linkProfile = async (uuid: string, username: string, profile: SkyBlockProfileSummary) => {
+    await onUpdateSettings({
+      skyblockUsername: username,
+      skyblockUuid: uuid,
+      skyblockProfileId: profile.profileId,
+      skyblockProfileName: profile.profileName,
+      skyblockProfileGameMode: profile.gameMode ?? '',
+      skyblockAutoSync: true,
+    });
+    void runProfileSync({
+      uuid,
+      username,
+      profileId: profile.profileId,
+      profileName: profile.profileName,
+      profileGameMode: profile.gameMode ?? '',
+    });
   };
 
   const handleLoadProfiles = async () => {
@@ -110,23 +143,7 @@ export function OnboardingWizard({
       setLoadedUuid(res.uuid);
       setLoadedProfiles(res.profiles);
       const preferred = res.profiles.find((p) => p.selected) ?? res.profiles[0];
-      if (preferred) {
-        await onUpdateSettings({
-          skyblockUsername: res.username,
-          skyblockUuid: res.uuid,
-          skyblockProfileId: preferred.profileId,
-          skyblockProfileName: preferred.profileName,
-          skyblockProfileGameMode: preferred.gameMode ?? '',
-          skyblockAutoSync: true,
-        });
-        void runProfileSync({
-          uuid: res.uuid,
-          username: res.username,
-          profileId: preferred.profileId,
-          profileName: preferred.profileName,
-          profileGameMode: preferred.gameMode ?? '',
-        });
-      }
+      if (preferred) await linkProfile(res.uuid, res.username, preferred);
     } catch (err) {
       setProfileError(err instanceof Error ? err.message : t.app.profileSyncError);
     } finally {
@@ -137,23 +154,7 @@ export function OnboardingWizard({
   const handleSelectProfile = async (profileId: string) => {
     const picked = loadedProfiles.find((p) => p.profileId === profileId);
     if (!picked) return;
-    const uuid = loadedUuid || settings.skyblockUuid;
-    const username = mcUsername.trim() || settings.skyblockUsername;
-    await onUpdateSettings({
-      skyblockUsername: username,
-      skyblockUuid: uuid,
-      skyblockProfileId: picked.profileId,
-      skyblockProfileName: picked.profileName,
-      skyblockProfileGameMode: picked.gameMode ?? '',
-      skyblockAutoSync: true,
-    });
-    void runProfileSync({
-      uuid,
-      username,
-      profileId: picked.profileId,
-      profileName: picked.profileName,
-      profileGameMode: picked.gameMode ?? '',
-    });
+    await linkProfile(loadedUuid || settings.skyblockUuid, mcUsername.trim() || settings.skyblockUsername, picked);
   };
 
   const handleSkipAccount = async () => {
@@ -176,14 +177,10 @@ export function OnboardingWizard({
       silent: settings.notificationSound,
     });
     if (res.ok) {
-      if (settings.notificationSound) {
-        playForgeReadyChime(settings.notificationSoundPreset, settings.notificationSoundVolume);
-      }
+      if (settings.notificationSound) playForgeReadyChime(settings.notificationSoundPreset, settings.notificationSoundVolume);
       setNotifyFeedback(t.settings.notifyTestSuccess);
-    } else if (res.reason === 'denied') {
-      setNotifyFeedback(t.settings.notifyDenied);
     } else {
-      setNotifyFeedback(t.settings.notifyUnsupported);
+      setNotifyFeedback(res.reason === 'denied' ? t.settings.notifyDenied : t.settings.notifyUnsupported);
     }
   };
 
@@ -196,85 +193,69 @@ export function OnboardingWizard({
     }
   };
 
-  const stepMeta: Record<WizardStepId, { label: string; icon: typeof Globe }> = {
-    language: { label: t.onboarding.steps.language, icon: Globe },
-    profile: { label: t.onboarding.steps.profile, icon: UserCheck },
-    forge: { label: t.onboarding.steps.forge, icon: Flame },
-    app: { label: t.onboarding.steps.app, icon: Bell },
+  const stepLabel: Record<WizardStepId, string> = {
+    language: t.onboarding.steps.language,
+    look: t.onboarding.steps.look,
+    profile: t.onboarding.steps.profile,
+    forge: t.onboarding.steps.forge,
+    app: t.onboarding.steps.app,
   };
 
-  return (
-    <div className="min-h-screen bg-sky-bg text-slate-100 flex flex-col">
-      {isElectron && (
-        <div className="h-[56px] px-4 flex items-center bg-sky-surface border-b border-sky-border electron-drag shrink-0" />
-      )}
+  const heading = (title: string, subtitle?: string) => (
+    <div className="mb-5">
+      <h2 className="text-2xl font-semibold text-slate-100">{title}</h2>
+      {subtitle && <p className="mt-1 text-sm text-slate-400 max-w-prose">{subtitle}</p>}
+    </div>
+  );
 
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10">
-        <div className="w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl rounded-2xl border border-sky-border bg-sky-surface shadow-2xl overflow-hidden flex flex-col">
-          {/* Wizard Header + Step Indicator */}
-          <div className="px-6 pt-5 pb-4 lg:px-8 lg:pt-7 lg:pb-6 border-b border-sky-border bg-sky-surface space-y-4 lg:space-y-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 lg:gap-4">
-                <div className="w-9 h-9 lg:w-12 lg:h-12 rounded-xl bg-teal-500/15 border border-teal-500/35 flex items-center justify-center shrink-0">
-                  <Pickaxe className="w-5 h-5 lg:w-6 lg:h-6 text-teal-400" />
-                </div>
-                <div>
-                  <h1 className="text-lg lg:text-2xl font-bold text-slate-100">{t.onboarding.welcomeTitle}</h1>
-                  <p className="text-xs lg:text-sm text-slate-400">
-                    {t.onboarding.stepOf(safeIdx + 1, visibleSteps.length)}
-                  </p>
-                </div>
+  return (
+    <div className="min-h-screen bg-sky-bg text-slate-100 flex flex-col isolate">
+      <div className="app-backdrop" style={isElectron ? undefined : { top: 0 }} aria-hidden="true" />
+      {isElectron && <div className="h-[56px] shrink-0 bg-sky-surface electron-drag" />}
+
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10">
+        <div className="panel w-full max-w-3xl shadow-2xl flex flex-col">
+          {/* Header: who we are, where you are */}
+          <div className="px-6 pt-6 pb-5 lg:px-8 lg:pt-7">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-lg bg-teal-500/15 inline-flex items-center justify-center shrink-0">
+                <Pickaxe className="w-5 h-5 text-teal-300" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h1 className="text-lg font-semibold text-slate-100">{t.onboarding.welcomeTitle}</h1>
+                <p className="text-sm text-slate-400">
+                  {t.onboarding.stepOf(safeIdx + 1, visibleSteps.length)} · {stepLabel[currentStep]}
+                </p>
               </div>
             </div>
-
-            <div className="grid gap-2 lg:gap-3" style={{ gridTemplateColumns: `repeat(${visibleSteps.length}, minmax(0, 1fr))` }}>
-              {visibleSteps.map((sId, idx) => {
-                const Icon = stepMeta[sId].icon;
-                const isCurrent = idx === safeIdx;
-                const isDone = idx < safeIdx;
-                return (
-                  <button
-                    key={sId}
-                    type="button"
-                    onClick={() => idx <= safeIdx && setStepIndex(idx)}
-                    disabled={idx > safeIdx}
-                    className={`flex items-center gap-2 lg:gap-2.5 px-3 py-2 lg:px-4 lg:py-2.5 rounded-xl border text-left transition ${
-                      isCurrent
-                        ? 'bg-teal-500/15 border-teal-500/50 text-teal-200'
-                        : isDone
-                          ? 'bg-sky-bg border-emerald-500/35 text-emerald-300 hover:border-emerald-500/55 cursor-pointer'
-                          : 'bg-sky-bg/60 border-sky-border text-slate-500 cursor-default'
-                    }`}
-                  >
-                    <span
-                      className={`w-5 h-5 lg:w-6 lg:h-6 rounded-full flex items-center justify-center text-[11px] lg:text-xs font-bold shrink-0 ${
-                        isCurrent
-                          ? 'bg-teal-500 text-slate-950'
-                          : isDone
-                            ? 'bg-emerald-500/25 text-emerald-300'
-                            : 'bg-white/[0.06] text-slate-400'
-                      }`}
-                    >
-                      {isDone ? <Check className="w-3 h-3 lg:w-3.5 lg:h-3.5" /> : idx + 1}
-                    </span>
-                    <Icon className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0 hidden sm:inline" />
-                    <span className="text-xs lg:text-sm font-semibold truncate">{stepMeta[sId].label}</span>
-                  </button>
-                );
-              })}
+            <div className="mt-5 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${visibleSteps.length}, minmax(0, 1fr))` }}>
+              {visibleSteps.map((sId, idx) => (
+                <button
+                  key={sId}
+                  type="button"
+                  disabled={idx > safeIdx}
+                  onClick={() => setStepIndex(idx)}
+                  aria-label={stepLabel[sId]}
+                  aria-current={idx === safeIdx ? 'step' : undefined}
+                  title={stepLabel[sId]}
+                  className="py-1.5 group disabled:cursor-default"
+                >
+                  <span
+                    className={`block h-1 rounded-full transition-colors duration-200 ${
+                      idx <= safeIdx ? 'bg-teal-400' : 'bg-sky-hover'
+                    } ${idx < safeIdx ? 'group-hover:bg-teal-300' : ''}`}
+                  />
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Step Content */}
-          <div className="p-6 lg:p-8 space-y-5 lg:space-y-6 min-h-[270px] lg:min-h-[340px]">
+          {/* Step content */}
+          <div className="px-6 pb-6 lg:px-8 min-h-[320px]">
             {currentStep === 'language' && (
-              <div className="space-y-4 lg:space-y-5">
-                <div>
-                  <h2 className="text-xl lg:text-2xl xl:text-[26px] font-bold text-slate-100">{t.onboarding.languageTitle}</h2>
-                  <p className="text-sm lg:text-base text-slate-400 mt-1">{t.onboarding.languageSubtitle}</p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4 pt-1">
+              <>
+                {heading(t.onboarding.languageTitle, t.onboarding.languageSubtitle)}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {([
                     ['de', t.settings.langDe, t.onboarding.langDeDesc],
                     ['en', t.settings.langEn, t.onboarding.langEnDesc],
@@ -284,34 +265,36 @@ export function OnboardingWizard({
                       <button
                         key={code}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => void onUpdateSettings({ language: code })}
-                        className={`p-4 lg:p-6 rounded-xl border text-left transition space-y-1.5 lg:space-y-2 ${
-                          selected
-                            ? 'bg-teal-500/15 border-teal-500/60'
-                            : 'bg-sky-bg border-sky-border hover:border-sky-border-strong'
+                        className={`p-4 rounded-lg text-left transition-colors duration-150 ring-1 ${
+                          selected ? 'bg-sky-selected ring-teal-400/70' : 'bg-sky-elevated ring-transparent hover:bg-sky-hover'
                         }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-base lg:text-lg font-bold text-slate-100">{title}</span>
-                          {selected && <Check className="w-4 h-4 lg:w-5 lg:h-5 text-teal-400" />}
-                        </div>
-                        <p className="text-xs lg:text-sm text-slate-400 leading-relaxed">{desc}</p>
+                        <span className="flex items-center justify-between">
+                          <span className="text-base font-semibold text-slate-100">{title}</span>
+                          {selected && <Check className="w-4 h-4 text-teal-300" aria-hidden="true" />}
+                        </span>
+                        <span className="mt-1 block text-sm text-slate-400">{desc}</span>
                       </button>
                     );
                   })}
                 </div>
-              </div>
+              </>
+            )}
+
+            {currentStep === 'look' && (
+              <>
+                {heading(t.onboarding.lookTitle, t.onboarding.lookSubtitle)}
+                <AppearancePicker theme={theme} large />
+              </>
             )}
 
             {currentStep === 'profile' && (
-              <div className="space-y-4 lg:space-y-5">
-                <div>
-                  <h2 className="text-xl lg:text-2xl xl:text-[26px] font-bold text-slate-100">{t.onboarding.profileTitle}</h2>
-                  <p className="text-sm lg:text-base text-slate-400 mt-1">{t.onboarding.profileSubtitle}</p>
-                </div>
-
-                <div className="space-y-3 lg:space-y-4">
-                  <div className="flex items-center gap-2 lg:gap-3">
+              <>
+                {heading(t.onboarding.profileTitle, t.onboarding.profileSubtitle)}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
                     <input
                       autoFocus
                       type="text"
@@ -324,26 +307,27 @@ export function OnboardingWizard({
                         }
                       }}
                       placeholder={t.settings.profileUsernamePlaceholder}
-                      className="flex-1 px-3.5 py-2.5 lg:px-4 lg:py-3 rounded-xl bg-sky-bg border border-sky-border text-base lg:text-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
+                      aria-label={t.settings.profileUsernamePlaceholder}
+                      className={`flex-1 ${INPUT_CLASS}`}
                     />
                     <button
                       type="button"
                       disabled={loadingProfiles || !mcUsername.trim()}
                       onClick={() => void handleLoadProfiles()}
-                      className="px-4 py-2.5 lg:px-5 lg:py-3 rounded-xl text-sm lg:text-base font-semibold bg-teal-600 hover:bg-teal-500 text-accent-on disabled:opacity-45 transition shrink-0 inline-flex items-center gap-2"
+                      className="btn-primary h-10"
                     >
-                      {loadingProfiles && <Loader2 className="w-4 h-4 animate-spin" />}
+                      {loadingProfiles && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                       {loadingProfiles ? t.settings.profileLoadingBtn : t.settings.profileLoadBtn}
                     </button>
                   </div>
 
                   {loadedProfiles.length > 0 && (
-                    <div className="flex items-center justify-between gap-3 px-4 py-3 lg:px-5 lg:py-3.5 rounded-xl bg-sky-bg border border-sky-border">
-                      <span className="text-sm lg:text-base font-medium text-slate-300">{t.settings.profileSelectLabel}</span>
+                    <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg bg-sky-elevated">
+                      <span className="text-sm text-slate-300">{t.settings.profileSelectLabel}</span>
                       <select
                         value={settings.skyblockProfileId}
                         onChange={(e) => void handleSelectProfile(e.target.value)}
-                        className="px-3 py-1.5 lg:px-3.5 lg:py-2 rounded-lg bg-sky-surface border border-sky-border text-sm lg:text-base text-slate-100 min-w-[200px] lg:min-w-[240px]"
+                        className="h-9 px-3 rounded-lg bg-sky-bg text-sm text-slate-100 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-teal-500/60"
                       >
                         {loadedProfiles.map((p) => (
                           <option key={p.profileId} value={p.profileId}>
@@ -356,78 +340,64 @@ export function OnboardingWizard({
                   )}
 
                   {(syncingProfile || isProfileLinked) && (
-                    <div className="flex items-center gap-2 text-xs lg:text-sm px-3.5 py-2.5 lg:px-4 lg:py-3 rounded-xl bg-teal-500/10 border border-teal-500/30 text-teal-200">
-                      <RefreshCw className={`w-3.5 h-3.5 lg:w-4 lg:h-4 ${syncingProfile ? 'animate-spin' : ''}`} />
-                      <span>
-                        {syncingProfile
-                          ? t.onboarding.profileSyncingNote
-                          : t.onboarding.profileSyncedNote(
-                              `${settings.skyblockUsername || mcUsername} · ${settings.skyblockProfileName || 'SkyBlock'}`
-                            )}
-                      </span>
+                    <div className="flex items-center gap-2 text-sm px-4 py-2.5 rounded-lg bg-teal-500/10 text-teal-200">
+                      <RefreshCw className={`w-4 h-4 ${syncingProfile ? 'animate-spin' : ''}`} aria-hidden="true" />
+                      {syncingProfile
+                        ? t.onboarding.profileSyncingNote
+                        : t.onboarding.profileSyncedNote(
+                            `${settings.skyblockUsername || mcUsername} · ${settings.skyblockProfileName || 'SkyBlock'}`
+                          )}
                     </div>
                   )}
 
                   {profileError && (
-                    <div className="text-xs lg:text-sm px-3.5 py-2.5 lg:px-4 lg:py-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200">
-                      {profileError}
-                    </div>
+                    <div className="text-sm px-4 py-2.5 rounded-lg bg-rose-500/10 text-rose-200">{profileError}</div>
                   )}
-                </div>
 
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => void handleSkipAccount()}
-                    className="text-xs lg:text-sm text-slate-400 hover:text-slate-200 underline underline-offset-4 transition"
-                  >
+                  <button type="button" onClick={() => void handleSkipAccount()} className="btn-ghost -ml-2.5">
                     {t.onboarding.continueWithoutAccount}
                   </button>
                 </div>
-              </div>
+              </>
             )}
 
             {currentStep === 'forge' && (
-              <div className="space-y-5 lg:space-y-6">
-                <div>
-                  <h2 className="text-xl lg:text-2xl xl:text-[26px] font-bold text-slate-100">{t.onboarding.forgeTitle}</h2>
-                  <p className="text-sm lg:text-base text-slate-400 mt-1">
-                    {isProfileLinked && syncedQuickForge !== null
-                      ? t.onboarding.forgeSubtitleSynced(syncedQuickForge)
-                      : t.onboarding.forgeSubtitleManual}
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-sky-bg border border-sky-border p-4 lg:p-6 space-y-4 lg:space-y-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm lg:text-base font-medium text-slate-200">{t.settings.unlockedSlotsLabel}</span>
-                    <div className="flex items-center gap-1.5 lg:gap-2">
-                      {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => void onUpdateSettings({ unlockedForgeSlots: n })}
-                          className={`w-8 h-8 lg:w-10 lg:h-10 rounded-lg text-sm lg:text-base font-semibold border transition ${
-                            settings.unlockedForgeSlots === n
-                              ? 'bg-teal-600 text-accent-on border-teal-500'
-                              : 'bg-sky-surface text-slate-300 border-sky-border hover:border-slate-500'
-                          }`}
-                        >
-                          {n}
-                        </button>
-                      ))}
+              <>
+                {heading(
+                  t.onboarding.forgeTitle,
+                  isProfileLinked && syncedQuickForge !== null
+                    ? t.onboarding.forgeSubtitleSynced(syncedQuickForge)
+                    : t.onboarding.forgeSubtitleManual
+                )}
+                <div className="rounded-lg bg-sky-elevated px-4 divide-y divide-sky-border/70">
+                  <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <span className="text-sm text-slate-200">{t.settings.unlockedSlotsLabel}</span>
+                    <div className="inline-flex p-0.5 rounded-lg bg-sky-bg" role="radiogroup" aria-label={t.settings.unlockedSlotsLabel}>
+                      {[1, 2, 3, 4, 5, 6, 7].map((n) => {
+                        const active = settings.unlockedForgeSlots === n;
+                        return (
+                          <button
+                            key={n}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => void onUpdateSettings({ unlockedForgeSlots: n })}
+                            className={`w-9 h-8 rounded-md text-sm font-semibold tabular-nums transition-colors duration-150 ${
+                              active ? 'bg-accent text-accent-on' : 'text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-
                   {(!isProfileLinked || syncedQuickForge === null) && (
-                    <div className="pt-3 lg:pt-4 border-t border-sky-border space-y-2 lg:space-y-3">
-                      <div className="flex items-center justify-between text-sm lg:text-base">
-                        <span className="font-medium text-slate-200">{t.settings.quickForgeLabel}</span>
-                        <span className="font-semibold text-teal-300 tabular-nums text-xs lg:text-sm">
-                          {t.settings.quickForgeLevel(
-                            settings.quickForgeLevel,
-                            formatQfPct(settings.quickForgeLevel)
-                          )}
+                    <div className="py-3 space-y-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate-200">{t.settings.quickForgeLabel}</span>
+                        <span className="font-semibold text-teal-300 tabular-nums">
+                          {t.settings.quickForgeLevel(settings.quickForgeLevel, formatQfPct(settings.quickForgeLevel))}
                         </span>
                       </div>
                       <input
@@ -436,141 +406,100 @@ export function OnboardingWizard({
                         max={20}
                         value={settings.quickForgeLevel}
                         onChange={(e) => void onUpdateSettings({ quickForgeLevel: Number(e.target.value) })}
+                        aria-label={t.settings.quickForgeLabel}
                         className="w-full sky-slider"
                       />
                     </div>
                   )}
                 </div>
-              </div>
+              </>
             )}
 
             {currentStep === 'app' && (
-              <div className="space-y-4 lg:space-y-5">
-                <div>
-                  <h2 className="text-xl lg:text-2xl xl:text-[26px] font-bold text-slate-100">{t.onboarding.appTitle}</h2>
-                  <p className="text-sm lg:text-base text-slate-400 mt-1">{t.onboarding.appSubtitle}</p>
-                </div>
-
-                {notifyFeedback && (
-                  <div className="text-xs lg:text-sm text-teal-200 bg-teal-500/10 border border-teal-500/30 rounded-lg px-3 py-1.5 lg:px-4 lg:py-2">
-                    {notifyFeedback}
-                  </div>
-                )}
-
-                <div className="rounded-xl bg-sky-bg border border-sky-border px-4 lg:px-6 py-2 divide-y divide-sky-border/70">
-                  <div className="flex items-center justify-between gap-3 py-3 lg:py-4">
-                    <span className="flex items-center gap-2 lg:gap-2.5 text-sm lg:text-base text-slate-200">
-                      <Bell className="w-4 h-4 lg:w-5 lg:h-5 text-amber-400" />
-                      {t.settings.notificationsRowLabel}
-                    </span>
-                    <div className="flex items-center gap-2.5 lg:gap-3">
-                      <button
-                        type="button"
-                        onClick={() => void handleTestNotification()}
-                        className="px-2.5 py-1 lg:px-3.5 lg:py-1.5 rounded-md text-xs lg:text-sm bg-sky-elevated hover:bg-sky-hover text-teal-200 border border-teal-500/35 transition"
-                      >
-                        {t.settings.testNotificationBtn}
-                      </button>
-                      <input
-                        type="checkbox"
-                        checked={settings.notificationsEnabled}
-                        onChange={(e) => void onUpdateSettings({ notificationsEnabled: e.target.checked })}
-                        className="w-4 h-4 rounded border-slate-600 bg-slate-800 text-teal-500 focus:ring-teal-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 py-3 lg:py-4">
-                    <div className="flex items-center gap-1.5 lg:gap-2 text-sm lg:text-base text-slate-200">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          playForgeReadyChime(settings.notificationSoundPreset, settings.notificationSoundVolume)
-                        }
-                        title={t.settings.previewSoundTitle}
-                        aria-label={t.settings.previewSoundTitle}
-                        className="p-1 -ml-1 rounded-md text-teal-400 hover:text-teal-200 hover:bg-teal-500/15 transition"
-                      >
-                        <Volume2 className="w-4 h-4 lg:w-5 lg:h-5" />
-                      </button>
-                      <span>{t.settings.soundLabel}</span>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.notificationSound}
-                      onChange={(e) => void onUpdateSettings({ notificationSound: e.target.checked })}
-                      className="w-4 h-4 rounded border-slate-600 bg-slate-800 text-teal-500 focus:ring-teal-500"
-                    />
-                  </div>
-
-                  <label className="flex items-center justify-between gap-3 py-3 lg:py-4 cursor-pointer">
-                    <div>
-                      <div className="text-sm lg:text-base text-slate-200">{t.settings.minimizeToTrayLabel}</div>
-                      <div className="text-xs lg:text-sm text-slate-400">{t.settings.minimizeToTrayHint}</div>
-                    </div>
-                    <input
-                      type="checkbox"
+              <>
+                {heading(t.onboarding.appTitle, t.onboarding.appSubtitle)}
+                <div className="rounded-lg bg-sky-elevated px-4 divide-y divide-sky-border/70">
+                  <ToggleRow
+                    label={t.settings.notificationsRowLabel}
+                    checked={settings.notificationsEnabled}
+                    onChange={(v) => void onUpdateSettings({ notificationsEnabled: v })}
+                  >
+                    <button type="button" onClick={() => void handleTestNotification()} className="btn-ghost h-8 min-h-0">
+                      {t.settings.testNotificationBtn}
+                    </button>
+                  </ToggleRow>
+                  <ToggleRow
+                    label={
+                      <span className="inline-flex items-center gap-1.5">
+                        {t.settings.soundLabel}
+                        <button
+                          type="button"
+                          onClick={() => playForgeReadyChime(settings.notificationSoundPreset, settings.notificationSoundVolume)}
+                          title={t.settings.previewSoundTitle}
+                          aria-label={t.settings.previewSoundTitle}
+                          className="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-sky-hover"
+                        >
+                          <Volume2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </span>
+                    }
+                    checked={settings.notificationSound}
+                    onChange={(v) => void onUpdateSettings({ notificationSound: v })}
+                  />
+                  {isElectron && (
+                    <ToggleRow
+                      label={t.settings.minimizeToTrayLabel}
+                      hint={t.settings.minimizeToTrayHint}
                       checked={settings.minimizeToTrayOnClose}
-                      onChange={(e) => void onUpdateSettings({ minimizeToTrayOnClose: e.target.checked })}
-                      className="w-4 h-4 rounded border-slate-600 bg-slate-800 text-teal-500 focus:ring-teal-500"
+                      onChange={(v) => void onUpdateSettings({ minimizeToTrayOnClose: v })}
                     />
-                  </label>
-
+                  )}
                   {isProfileLinked && (
-                    <label className="flex items-center justify-between gap-3 py-3 lg:py-4 cursor-pointer">
-                      <span className="text-sm lg:text-base text-slate-200">{t.settings.profileAutoSyncLabel}</span>
-                      <input
-                        type="checkbox"
-                        checked={Boolean(settings.skyblockAutoSync)}
-                        onChange={(e) => void onUpdateSettings({ skyblockAutoSync: e.target.checked })}
-                        className="w-4 h-4 rounded border-slate-600 bg-slate-800 text-teal-500 focus:ring-teal-500"
-                      />
-                    </label>
+                    <ToggleRow
+                      label={t.settings.profileAutoSyncLabel}
+                      checked={Boolean(settings.skyblockAutoSync)}
+                      onChange={(v) => void onUpdateSettings({ skyblockAutoSync: v })}
+                    />
                   )}
                 </div>
-              </div>
+                {notifyFeedback && <p className="mt-3 text-sm text-teal-200" role="status">{notifyFeedback}</p>}
+              </>
             )}
           </div>
 
-          {/* Wizard Footer */}
-          <div className="px-6 py-4 lg:px-8 lg:py-5 border-t border-sky-border bg-sky-surface flex items-center justify-between gap-3">
+          {/* Footer */}
+          <div className="px-6 py-4 lg:px-8 border-t border-sky-border/70 flex items-center justify-between gap-3">
             <button
               type="button"
               disabled={isFirstStep || finishing}
               onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 lg:px-5 lg:py-2.5 rounded-xl text-sm lg:text-base font-medium border transition ${
-                isFirstStep
-                  ? 'opacity-0 pointer-events-none border-transparent'
-                  : 'bg-sky-elevated hover:bg-sky-hover border-sky-border text-slate-200'
-              }`}
+              className={`btn-ghost ${isFirstStep ? 'invisible' : ''}`}
             >
-              <ArrowLeft className="w-4 h-4 lg:w-5 lg:h-5" />
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               {t.onboarding.backBtn}
             </button>
-
             {isLastStep ? (
-              <button
-                type="button"
-                disabled={finishing}
-                onClick={() => void handleFinish()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 lg:px-6 lg:py-3 rounded-xl text-sm lg:text-base font-semibold bg-emerald-600 hover:bg-emerald-500 text-accent-on disabled:opacity-50 transition"
-              >
-                {finishing ? <Loader2 className="w-4 h-4 lg:w-5 lg:h-5 animate-spin" /> : <Check className="w-4 h-4 lg:w-5 lg:h-5" />}
+              <button type="button" disabled={finishing} onClick={() => void handleFinish()} className="btn-primary h-10 px-5">
+                {finishing ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                )}
                 {finishing ? t.onboarding.finishingBtn : t.onboarding.finishBtn}
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setStepIndex((i) => Math.min(visibleSteps.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 lg:px-6 lg:py-3 rounded-xl text-sm lg:text-base font-semibold bg-teal-600 hover:bg-teal-500 text-accent-on transition"
+                className="btn-primary h-10 px-5"
               >
-                <span>{t.onboarding.nextBtn}</span>
-                <ArrowRight className="w-4 h-4 lg:w-5 lg:h-5" />
+                {t.onboarding.nextBtn}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

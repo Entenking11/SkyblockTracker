@@ -63,7 +63,7 @@ Updates install in the background. Your data stays on your PC.
     <td><img src="docs/screenshots/lager-hell.png" alt="Storage tab in light mode" width="400" /></td>
   </tr>
 </table>
-<p><sub><strong>Light mode &amp; accent colors:</strong> dark, light or follow Windows, with Mithril, Sapphire, Amethyst or Jade as accent.</sub></p>
+<p><sub><strong>Styles &amp; backgrounds:</strong> Clear, Midnight, Deep or Light, with Mithril, Sapphire, Amethyst or Jade as accent and seven backgrounds (Glow, Dots, Grain, Crystal, Contours, Grid, None).</sub></p>
 
 </div>
 
@@ -97,7 +97,7 @@ Updates install in the background. Your data stays on your PC.
     </td>
     <td width="50%" valign="top">
       <p><strong>Setup &amp; Auto-Update</strong></p>
-      Short first-launch wizard, full offline manual mode, background updates via GitHub Releases, light/dark mode and <strong>EN / DE</strong> language switch.
+      Short first-launch wizard, full offline manual mode, background updates via GitHub Releases, four styles with accent colors and backgrounds, and an <strong>EN / DE</strong> language switch.
     </td>
   </tr>
 </table>
@@ -166,7 +166,7 @@ Updates installieren sich im Hintergrund. Deine Daten bleiben auf deinem PC.
     </td>
     <td width="50%" valign="top">
       <p><strong>Setup &amp; Auto-Update</strong></p>
-      Kurzer Assistent beim ersten Start, voller Offline-Modus, Hintergrund-Updates über GitHub Releases, Hell/Dunkel-Modus mit wählbarer Akzentfarbe und Umschalter für <strong>DE / EN</strong>.
+      Kurzer Assistent beim ersten Start, voller Offline-Modus, Hintergrund-Updates über GitHub Releases, vier Stile mit wählbarer Akzentfarbe und Hintergrund sowie Umschalter für <strong>DE / EN</strong>.
     </td>
   </tr>
 </table>

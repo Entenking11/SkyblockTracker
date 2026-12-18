@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Bell, ChevronRight, Download, Globe, RefreshCw, SunMoon, Trash2, Upload, UserCheck, Volume2, X } from 'lucide-react';
+import { AlertCircle, Bell, ChevronRight, Download, Globe, RefreshCw, Trash2, Upload, UserCheck, Volume2, X } from 'lucide-react';
 import type {
   AppSettings,
   BackupPayload,
@@ -14,7 +14,8 @@ import { api } from '../../api/client';
 import type { DesktopUpdateState } from '../../global';
 import { useI18n } from '../../i18n/I18nContext';
 import { playForgeReadyChime, sendDesktopNotification } from '../../utils/rarity';
-import { ACCENT_OPTIONS, ACCENT_SWATCH, type AccentPreference, type ThemePreference } from '../../theme';
+import type { ThemeControls } from '../../theme';
+import { AppearancePicker } from '../AppearancePicker';
 import { ConfirmDialog } from './ConfirmDialog';
 
 interface SettingsModalProps {
@@ -27,10 +28,7 @@ interface SettingsModalProps {
   onQuitAndInstall?: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
   onRefreshState: () => Promise<void>;
-  themePreference: ThemePreference;
-  onChangeTheme: (pref: ThemePreference) => void;
-  accent: AccentPreference;
-  onChangeAccent: (accent: AccentPreference) => void;
+  theme: ThemeControls;
   onClose: () => void;
 }
 
@@ -44,10 +42,7 @@ export function SettingsModal({
   onQuitAndInstall,
   onUpdateSettings,
   onRefreshState,
-  themePreference,
-  onChangeTheme,
-  accent,
-  onChangeAccent,
+  theme,
   onClose,
 }: SettingsModalProps) {
   const { lang, t, formatQfPct, formatTotalQfPct } = useI18n();
@@ -326,6 +321,11 @@ export function SettingsModal({
               </div>
             )}
 
+            {/* Appearance */}
+            <section className="px-4 py-4 rounded-xl bg-sky-elevated">
+              <AppearancePicker theme={theme} />
+            </section>
+
             {/* Allgemein & Desktop */}
             <section className="px-4 py-1.5 rounded-xl bg-sky-elevated">
               <div className="grid grid-cols-[1fr_auto] items-center gap-3 py-2">
@@ -347,54 +347,6 @@ export function SettingsModal({
                       }`}
                     >
                       {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-[1fr_auto] items-center gap-3 py-2">
-                <span className="flex items-center gap-2 text-sm text-slate-200">
-                  <SunMoon className="w-4 h-4 text-slate-400" aria-hidden="true" />
-                  {t.settings.themeLabel}
-                </span>
-                <div className="inline-flex rounded-lg bg-sky-surface p-0.5" role="radiogroup" aria-label={t.settings.themeLabel}>
-                  {(['system', 'dark', 'light'] as const).map((pref) => (
-                    <button
-                      key={pref}
-                      type="button"
-                      role="radio"
-                      aria-checked={themePreference === pref}
-                      onClick={() => onChangeTheme(pref)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors duration-150 ${
-                        themePreference === pref ? 'bg-sky-hover text-white' : 'text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      {t.settings.themeOptions[pref]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-[1fr_auto] items-center gap-3 py-2">
-                <span className="text-sm text-slate-200 pl-6">{t.settings.accentLabel}</span>
-                <div className="flex items-center gap-1" role="radiogroup" aria-label={t.settings.accentLabel}>
-                  {ACCENT_OPTIONS.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      role="radio"
-                      aria-checked={accent === opt}
-                      aria-label={t.settings.accentOptions[opt]}
-                      title={t.settings.accentOptions[opt]}
-                      onClick={() => onChangeAccent(opt)}
-                      className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors duration-150 ${
-                        accent === opt ? 'bg-sky-hover' : 'hover:bg-sky-hover'
-                      }`}
-                    >
-                      <span
-                        className={`w-5 h-5 rounded-full ${accent === opt ? 'ring-2 ring-offset-2 ring-offset-sky-hover ring-slate-300' : ''}`}
-                        style={{ background: ACCENT_SWATCH[opt] }}
-                      />
                     </button>
                   ))}
                 </div>

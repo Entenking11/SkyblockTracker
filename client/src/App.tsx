@@ -443,6 +443,7 @@ function AppInner(
   if (!state.settings.onboardingCompleted) {
     return (
       <OnboardingWizard
+        theme={theme}
         settings={state.settings}
         profileSyncStatus={state.profileSyncStatus}
         onUpdateSettings={updateSettingsOptimistic}
@@ -477,7 +478,8 @@ function AppInner(
   };
 
   return (
-    <div className="min-h-screen bg-sky-bg text-slate-100">
+    <div className="min-h-screen bg-sky-bg text-slate-100 isolate">
+      <div className="app-backdrop" aria-hidden="true" />
       <TopNav
         activeTab={effectiveTab}
         activeSlotsCount={calculation.kpis.activeSlotsCount}
@@ -770,10 +772,7 @@ function AppInner(
         onQuitAndInstall={() => void window.skyblockDesktop?.quitAndInstall?.()}
         onUpdateSettings={updateSettingsOptimistic}
         onRefreshState={refresh}
-        themePreference={theme.preference}
-        onChangeTheme={theme.setPreference}
-        accent={theme.accent}
-        onChangeAccent={theme.setAccent}
+        theme={theme}
         onClose={() => setSettingsOpen(false)}
       />
 

@@ -154,3 +154,144 @@ input[type='range'].sky-slider::-webkit-slider-thumb:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Backgrounds (Settings → Background). One fixed layer behind the app,
+   chosen with html[data-bg]. Lines and dots use --c-white (dark in light
+   mode); glow and crystal use the accent, so every option follows the
+   chosen style and accent.
+   ------------------------------------------------------------------ */
+.app-backdrop {
+  position: fixed;
+  inset: 56px 0 0 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.app-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Previews in the pickers reuse the same rules. */
+.bg-swatch {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.bg-swatch > .app-backdrop-preview {
+  position: absolute;
+  inset: 0;
+}
+.bg-swatch > .app-backdrop-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* 1 — Glow: soft accent light from the top, a second one in the bottom right corner.
+   Many stops so the falloff is smooth instead of a visible edge. */
+html[data-bg='glow'] .app-backdrop,
+.bg-swatch[data-bg='glow'] > .app-backdrop-preview {
+  background:
+    radial-gradient(
+      ellipse 75% 70% at 50% 0%,
+      rgb(var(--c-teal-500) / 0.22) 0%,
+      rgb(var(--c-teal-500) / 0.17) 12%,
+      rgb(var(--c-teal-500) / 0.115) 26%,
+      rgb(var(--c-teal-500) / 0.068) 42%,
+      rgb(var(--c-teal-500) / 0.034) 58%,
+      rgb(var(--c-teal-500) / 0.012) 76%,
+      rgb(var(--c-teal-500) / 0) 100%
+    ),
+    radial-gradient(
+      ellipse 60% 70% at 100% 100%,
+      rgb(var(--c-teal-600) / 0.17) 0%,
+      rgb(var(--c-teal-600) / 0.12) 16%,
+      rgb(var(--c-teal-600) / 0.07) 36%,
+      rgb(var(--c-teal-600) / 0.032) 56%,
+      rgb(var(--c-teal-600) / 0.01) 78%,
+      rgb(var(--c-teal-600) / 0) 100%
+    );
+}
+
+html.light[data-bg='glow'] .app-backdrop,
+html.light .bg-swatch[data-bg='glow'] > .app-backdrop-preview {
+  opacity: 0.6;
+}
+
+/* 2 — Dots: a fine grid that fades out towards the bottom. */
+html[data-bg='dots'] .app-backdrop,
+.bg-swatch[data-bg='dots'] > .app-backdrop-preview {
+  background-image: radial-gradient(circle, rgb(var(--c-white) / 0.16) 1px, transparent 1.7px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.15) 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.15) 80%, transparent 100%);
+}
+
+/* 3 — Grain: fine stone-like noise plus a very faint light from the top. */
+html[data-bg='grain'] .app-backdrop,
+.bg-swatch[data-bg='grain'] > .app-backdrop-preview {
+  background-color: rgb(var(--c-white) / 0.09);
+  -webkit-mask: url('/backgrounds/grain.svg') 0 0 / 240px 240px repeat;
+  mask: url('/backgrounds/grain.svg') 0 0 / 240px 240px repeat;
+}
+html[data-bg='grain'] .app-backdrop::after {
+  background: radial-gradient(ellipse 80% 70% at 50% 0%, rgb(var(--c-teal-500) / 0.08), rgb(var(--c-teal-500) / 0.03) 45%, transparent 100%);
+}
+
+/* 4 — Crystal: large, very pale gem facets in two corners, in the accent color. */
+html[data-bg='crystal'] .app-backdrop,
+.bg-swatch[data-bg='crystal'] > .app-backdrop-preview {
+  background-color: rgb(var(--c-teal-400) / 0.4);
+  -webkit-mask:
+    url('/backgrounds/crystal-top.svg') right top / min(64vw, 1000px) auto no-repeat,
+    url('/backgrounds/crystal-bottom.svg') left bottom / min(40vw, 620px) auto no-repeat;
+  mask:
+    url('/backgrounds/crystal-top.svg') right top / min(64vw, 1000px) auto no-repeat,
+    url('/backgrounds/crystal-bottom.svg') left bottom / min(40vw, 620px) auto no-repeat;
+}
+
+/* 5 — Contours: smooth topographic lines, like a map of the rock. */
+html[data-bg='contours'] .app-backdrop,
+.bg-swatch[data-bg='contours'] > .app-backdrop-preview {
+  background-color: rgb(var(--c-white) / 0.085);
+  -webkit-mask: url('/backgrounds/contours.svg') center / cover no-repeat;
+  mask: url('/backgrounds/contours.svg') center / cover no-repeat;
+}
+
+/* 6 — Grid: a quiet block grid that fades out from the top. */
+html[data-bg='grid'] .app-backdrop,
+.bg-swatch[data-bg='grid'] > .app-backdrop-preview {
+  background-image:
+    linear-gradient(rgb(var(--c-white) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--c-white) / 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 95% 80% at 50% 0%, #000 25%, rgb(0 0 0 / 0.4) 65%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 80% at 50% 0%, #000 25%, rgb(0 0 0 / 0.4) 65%, transparent 100%);
+}
+.bg-swatch[data-bg='contours'] > .app-backdrop-preview {
+  background-color: rgb(var(--c-white) / 0.3);
+  -webkit-mask-size: 520px auto;
+  mask-size: 520px auto;
+  -webkit-mask-position: 30% 40%;
+  mask-position: 30% 40%;
+}
+.bg-swatch[data-bg='grid'] > .app-backdrop-preview,
+.bg-swatch[data-bg='dots'] > .app-backdrop-preview {
+  background-size: 12px 12px;
+}
+
+/* With a background, the boxes in front let a little of it through.
+   Only real boxes get the blur: on inputs it would cover the icons placed over them. */
+:where(html:not([data-bg='none']) main) :is(.panel, .bg-sky-surface) {
+  background-color: rgb(var(--c-surface-surface) / 0.78);
+}
+:where(html:not([data-bg='none']) main) :is(.panel, div.bg-sky-surface, section.bg-sky-surface) {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+:where(html.light:not([data-bg='none']) main) :is(.panel, .bg-sky-surface) {
+  background-color: rgb(var(--c-surface-surface) / 0.8);
+}

@@ -8,10 +8,16 @@
       // Apply the saved theme before first paint so there is no dark/light flash.
       (function () {
         try {
-          var pref = localStorage.getItem('skyblock_theme_v1') || 'dark';
-          var light = pref === 'light' || (pref === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
-          if (light) document.documentElement.classList.add('light');
-          document.documentElement.dataset.accent = localStorage.getItem('skyblock_accent_v1') || 'amethyst';
+          var root = document.documentElement;
+          var style = localStorage.getItem('skyblock_style_v1');
+          if (!style) {
+            var legacy = localStorage.getItem('skyblock_theme_v1');
+            style = legacy === 'light' || (legacy === 'system' && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'klar';
+          }
+          if (style === 'light') root.classList.add('light');
+          root.dataset.style = style;
+          root.dataset.accent = localStorage.getItem('skyblock_accent_v1') || 'amethyst';
+          root.dataset.bg = localStorage.getItem('skyblock_bg_v1') || 'glow';
         } catch (e) {}
       })();
     </script>

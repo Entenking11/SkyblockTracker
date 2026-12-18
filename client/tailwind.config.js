@@ -16,12 +16,12 @@ import defaultColors from 'tailwindcss/colors.js';
 const SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
 
 const NEUTRAL_DARK = {
-  50: '#f7f8f9',
-  100: '#eceef0',
-  200: '#d9dce0',
-  300: '#bfc3c9',
-  400: '#a2a7ae',
-  500: '#868c94',
+  50: '#fbfbfc',
+  100: '#f3f4f6',
+  200: '#e3e5e8',
+  300: '#cdd1d6',
+  400: '#aeb3ba',
+  500: '#8f959d',
   600: '#5f646b',
   700: '#42464c',
   800: '#2b2e33',
@@ -58,40 +58,62 @@ const LIGHT_MIRROR = {
   950: '100',
 };
 
-/** Lightness per shade for generated (muted) palettes. Saturation stays low so nothing glows on dark. */
+/** Lightness per shade for generated palettes. */
 const SHADE_LIGHTNESS = { 50: 96, 100: 91, 200: 83, 300: 72, 400: 62, 500: 52, 600: 43, 700: 35, 800: 27, 900: 20, 950: 13 };
+/** Accents are a little brighter in the mid shades so they read clearly on dark surfaces. */
+const ACCENT_LIGHTNESS = { ...SHADE_LIGHTNESS, 200: 86, 300: 78, 400: 68, 500: 58 };
 
 /**
  * Selectable accent colors (user setting). The accent is exposed as the `teal` family, so every
  * existing `teal-*` class follows the chosen accent. Names follow SkyBlock materials.
  */
 const ACCENTS = {
-  mithril: { hue: 174, sat: 46 },
-  saphir: { hue: 213, sat: 58 },
-  amethyst: { hue: 262, sat: 50 },
-  jade: { hue: 146, sat: 42 },
+  mithril: { hue: 174, sat: 60 },
+  saphir: { hue: 213, sat: 78 },
+  amethyst: { hue: 262, sat: 80 },
+  jade: { hue: 146, sat: 56 },
 };
 const DEFAULT_ACCENT = 'amethyst';
 
 /** Status colors, muted the same way: done, forge/time, error. */
 const MUTED_FAMILIES = {
-  emerald: { hue: 150, sat: 48 },
-  amber: { hue: 38, sat: 74 },
-  rose: { hue: 352, sat: 62 },
+  emerald: { hue: 150, sat: 60 },
+  amber: { hue: 38, sat: 86 },
+  rose: { hue: 352, sat: 74 },
 };
 
 /** Rarity / gem colors stay Tailwind's own values (they mirror the game's colors). */
 const COLORED_FAMILIES = ['sky', 'purple', 'fuchsia', 'cyan', 'yellow', 'pink', 'lime', 'green', 'zinc'];
 
-/** Surfaces: elevation = lighter. Light mode is a soft cool grey, never pure white. */
+/**
+ * Styles. `klar` is the default dark look; `tief` is near-black with more contrast;
+ * `mitternacht` is a deep night blue; `light` is a soft cool grey (never pure white).
+ * Each style sets the surfaces; mitternacht also tints the greys so text sits in the same hue.
+ */
 const SURFACES = {
-  dark: {
+  klar: {
     bg: '#121316',
     surface: '#191b1f',
     elevated: '#202327',
     hover: '#272a2f',
     border: '#2a2d32',
     'border-strong': '#3a3e44',
+  },
+  tief: {
+    bg: '#08080a',
+    surface: '#16171a',
+    elevated: '#1f2023',
+    hover: '#28292d',
+    border: '#26272b',
+    'border-strong': '#3a3b40',
+  },
+  mitternacht: {
+    bg: 'hsl(226 32% 8.5%)',
+    surface: 'hsl(226 27% 12.5%)',
+    elevated: 'hsl(226 24% 16%)',
+    hover: 'hsl(226 22% 20%)',
+    border: 'hsl(226 22% 21.5%)',
+    'border-strong': 'hsl(226 18% 29%)',
   },
   light: {
     bg: '#e3e6ea',
@@ -103,7 +125,24 @@ const SURFACES = {
   },
 };
 
+/** Night-blue greys for mitternacht (text and lines carry the same hue as the surfaces). */
+const NEUTRAL_MITTERNACHT = {
+  50: 'hsl(226 30% 98%)',
+  100: 'hsl(226 24% 95%)',
+  200: 'hsl(226 18% 89%)',
+  300: 'hsl(226 14% 80%)',
+  400: 'hsl(226 11% 69%)',
+  500: 'hsl(226 9% 59%)',
+  600: 'hsl(226 9% 41%)',
+  700: 'hsl(226 10% 29%)',
+  800: 'hsl(226 14% 19%)',
+  900: 'hsl(226 18% 13%)',
+  950: 'hsl(226 22% 9%)',
+};
+
 function hexToRgb(hex) {
+  const hslMatch = /^hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)$/.exec(hex);
+  if (hslMatch) return hslToRgb(Number(hslMatch[1]), Number(hslMatch[2]), Number(hslMatch[3]));
   const h = hex.replace('#', '');
   const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -124,8 +163,27 @@ const channels = (rgb) => rgb.join(' ');
 const hexToChannels = (hex) => channels(hexToRgb(hex));
 const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t));
 
-function generatedScale({ hue, sat }) {
-  return Object.fromEntries(SHADES.map((s) => [s, hslToRgb(hue, sat, SHADE_LIGHTNESS[s])]));
+function generatedScale({ hue, sat }, lightness = SHADE_LIGHTNESS) {
+  return Object.fromEntries(SHADES.map((s) => [s, hslToRgb(hue, sat, lightness[s])]));
+}
+
+/** WCAG contrast of white text on an sRGB color. */
+function contrastWithWhite(rgb) {
+  const lin = rgb.map((c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  return 1.05 / (lum + 0.05);
+}
+
+/** Brightest fill of this hue that still keeps white button text at 4.5:1 or better. */
+function accentFill(hue, sat) {
+  for (let l = 58; l > 20; l -= 1) {
+    const rgb = hslToRgb(hue, sat, l);
+    if (contrastWithWhite(rgb) >= 4.5) return { l, rgb };
+  }
+  return { l: 20, rgb: hslToRgb(hue, sat, 20) };
 }
 
 const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
@@ -144,17 +202,29 @@ function scaleVars(family, scale) {
   return { dark, light };
 }
 
+const DARK_STYLES = ['klar', 'tief', 'mitternacht'];
+
+function selectedTint(accent, surfaceHex) {
+  return channels(mix(hexToRgb(surfaceHex), hslToRgb(accent.hue, Math.min(100, accent.sat), 50), 0.16));
+}
+
 function accentVars(accent) {
-  const scale = generatedScale(accent);
+  const scale = generatedScale(accent, ACCENT_LIGHTNESS);
   const { dark, light } = scaleVars('teal', scale);
-  const tint = hslToRgb(accent.hue, accent.sat + 10, 50);
-  dark['--c-surface-selected'] = channels(mix(hexToRgb(SURFACES.dark.surface), tint, 0.14));
-  light['--c-surface-selected'] = channels(mix(hexToRgb(SURFACES.light.elevated), tint, 0.14));
-  dark['--c-accent-fill'] = channels(hslToRgb(accent.hue, accent.sat + 4, 35));
-  dark['--c-accent-fill-hover'] = channels(hslToRgb(accent.hue, accent.sat + 4, 40));
-  light['--c-accent-fill'] = channels(hslToRgb(accent.hue, accent.sat + 4, 33));
-  light['--c-accent-fill-hover'] = channels(hslToRgb(accent.hue, accent.sat + 4, 28));
+  const sat = accent.sat - 8;
+  const fill = accentFill(accent.hue, sat);
+  dark['--c-surface-selected'] = selectedTint(accent, SURFACES.klar.surface);
+  light['--c-surface-selected'] = selectedTint(accent, SURFACES.light.elevated);
+  dark['--c-accent-fill'] = channels(fill.rgb);
+  dark['--c-accent-fill-hover'] = channels(hslToRgb(accent.hue, sat, Math.max(20, fill.l - 5)));
+  const lightFill = accentFill(accent.hue, sat);
+  light['--c-accent-fill'] = channels(hslToRgb(accent.hue, sat, Math.min(lightFill.l, 46)));
+  light['--c-accent-fill-hover'] = channels(hslToRgb(accent.hue, sat, Math.min(lightFill.l, 46) - 6));
   return { dark, light };
+}
+
+function surfaceVars(style) {
+  return Object.fromEntries(Object.entries(SURFACES[style]).map(([key, value]) => [`--c-surface-${key}`, channels(hexToRgb(value))]));
 }
 
 function buildThemeVars() {
@@ -175,8 +245,8 @@ function buildThemeVars() {
     Object.assign(dark, vars.dark);
     Object.assign(light, vars.light);
   }
-  for (const [key, hex] of Object.entries(SURFACES.dark)) dark[`--c-surface-${key}`] = hexToChannels(hex);
-  for (const [key, hex] of Object.entries(SURFACES.light)) light[`--c-surface-${key}`] = hexToChannels(hex);
+  Object.assign(dark, surfaceVars('klar'));
+  Object.assign(light, surfaceVars('light'));
   const defaults = accentVars(ACCENTS[DEFAULT_ACCENT]);
   Object.assign(dark, defaults.dark);
   Object.assign(light, defaults.light);
@@ -186,10 +256,20 @@ function buildThemeVars() {
   light['--c-on-accent'] = '255 255 255';
 
   const base = { ':root': { ...dark, colorScheme: 'dark' }, 'html.light': { ...light, colorScheme: 'light' } };
+  base["html[data-style='tief']"] = surfaceVars('tief');
+  base["html[data-style='mitternacht']"] = {
+    ...surfaceVars('mitternacht'),
+    ...Object.fromEntries(SHADES.map((s) => [`--c-slate-${s}`, channels(hexToRgb(NEUTRAL_MITTERNACHT[s]))])),
+  };
   for (const [name, spec] of Object.entries(ACCENTS)) {
     const vars = accentVars(spec);
     base[`html[data-accent='${name}']`] = vars.dark;
     base[`html.light[data-accent='${name}']`] = vars.light;
+    for (const style of DARK_STYLES.filter((st) => st !== 'klar')) {
+      base[`html[data-style='${style}'][data-accent='${name}']`] = {
+        '--c-surface-selected': selectedTint(spec, SURFACES[style].surface),
+      };
+    }
   }
   return base;
 }
