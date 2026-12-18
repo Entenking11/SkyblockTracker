@@ -1,4 +1,5 @@
 import { Archive, Flame, Pickaxe, RefreshCw, Search, Settings, Target, Users } from 'lucide-react';
+import { describeSyncFreshness, type ProfileSyncStatus } from '@skyblock-tracker/shared';
 import { useNow } from '../hooks/useNow';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -15,7 +16,7 @@ interface TopNavProps {
   onOpenCommandMenu?: () => void;
   linkedProfileName?: string | null;
   linkedUsername?: string | null;
-  lastProfileSyncAt?: number | null;
+  profileSyncStatus?: ProfileSyncStatus | null;
   profileSyncing?: boolean;
   autoSyncMode?: 'off' | 'active_1m' | 'standby_5m';
   minecraftRunning?: boolean | null;
@@ -46,7 +47,7 @@ export function TopNav({
   onOpenCommandMenu,
   linkedProfileName,
   linkedUsername,
-  lastProfileSyncAt,
+  profileSyncStatus = null,
   profileSyncing = false,
   autoSyncMode = 'off',
   minecraftRunning = null,
@@ -58,9 +59,10 @@ export function TopNav({
   const isElectron = Boolean(window.skyblockDesktop?.isElectron);
 
   const profileLabel = linkedUsername || linkedProfileName || '';
-  const lastSyncFull = lastProfileSyncAt
-    ? new Date(lastProfileSyncAt).toLocaleString(lang === 'en' ? 'en-US' : 'de-DE')
-    : t.nav.profileSyncNever;
+  const locale = lang === 'en' ? 'en-US' : 'de-DE';
+  const fmtTime = (ts: number) => new Date(ts).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
+  const freshness = describeSyncFreshness(profileSyncStatus, now, profileSyncing);
+  const lastCheckedAt = profileSyncStatus?.lastProfileSyncAt ?? null;
   const autoSyncStatusLabel =
     autoSyncMode === 'active_1m'
       ? adaptiveAutoSync && minecraftRunning === true
@@ -69,15 +71,50 @@ export function TopNav({
       : autoSyncMode === 'standby_5m'
         ? t.nav.autoSyncStandby5m
         : t.nav.autoSyncOff;
-  const syncTitle = `${t.nav.profileSyncTitle(
-    [linkedUsername, linkedProfileName].filter(Boolean).join(' · '),
-    lastSyncFull
-  )} · ${autoSyncStatusLabel}`;
-  const syncStatusText = profileSyncing
-    ? t.nav.profileSyncingShort
-    : lastProfileSyncAt
-      ? formatRelative(lastProfileSyncAt, now, lang)
-      : t.nav.profileSyncNever;
+
+  const ageText =
+    freshness.ageMs === null
+      ? t.nav.profileSyncNever
+      : freshness.ageMs < 60_000
+        ? t.nav.dataFresh
+        : t.nav.dataAge(formatRelative(freshness.dataAt ?? now, now, lang));
+  const syncStatusText =
+    freshness.state === 'syncing'
+      ? t.nav.syncState.syncing
+      : freshness.state === 'error' || freshness.state === 'rate_limit'
+        ? t.nav.syncState[freshness.state]
+        : ageText;
+  const syncTitle = [
+    `${[linkedUsername, linkedProfileName].filter(Boolean).join(' · ')} — ${t.nav.syncState[freshness.state]}`,
+    freshness.dataAt !== null ? t.nav.syncTipData(fmtTime(freshness.dataAt)) : null,
+    lastCheckedAt !== null ? t.nav.syncTipChecked(fmtTime(lastCheckedAt)) : null,
+    autoSyncStatusLabel,
+    '',
+    t.nav.syncTipDelay,
+    freshness.state === 'stale' ? t.nav.syncTipStale : null,
+    freshness.state === 'rate_limit' ? t.nav.syncTipRateLimit : null,
+    freshness.state === 'error' && profileSyncStatus?.lastProfileSyncMessage ? profileSyncStatus.lastProfileSyncMessage : null,
+    '',
+    t.nav.syncTipClick,
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
+  const dotClass =
+    freshness.state === 'synced'
+      ? 'bg-emerald-400'
+      : freshness.state === 'rate_limit'
+        ? 'bg-amber-400'
+        : freshness.state === 'error'
+          ? 'bg-rose-400'
+          : 'bg-slate-500';
+  const statusTextClass =
+    freshness.state === 'error'
+      ? 'text-rose-300'
+      : freshness.state === 'rate_limit'
+        ? 'text-amber-300'
+        : freshness.state === 'stale' || freshness.state === 'never'
+          ? 'text-slate-500'
+          : 'text-slate-400';
 
   const navItems: Array<{ id: MainNavTab; label: string; icon: typeof Target; badge?: string; ready?: boolean }> = [
     { id: 'goals', label: t.nav.goals, icon: Target },
@@ -164,7 +201,7 @@ export function TopNav({
               disabled={profileSyncing}
               onClick={onQuickSyncProfile}
               title={syncTitle}
-              aria-label={syncTitle}
+              aria-label={`${profileLabel}: ${syncStatusText}`}
               className="group inline-flex items-center gap-2 h-9 px-2.5 rounded-lg text-sm hover:bg-sky-hover disabled:cursor-progress transition-colors duration-150 min-w-0"
             >
               <span className="relative inline-flex w-4 h-4 items-center justify-center shrink-0">
@@ -172,15 +209,7 @@ export function TopNav({
                   <RefreshCw className="w-4 h-4 text-teal-400 animate-spin" />
                 ) : (
                   <>
-                    <span
-                      className={`w-2 h-2 rounded-full group-hover:hidden ${
-                        autoSyncMode === 'active_1m'
-                          ? 'bg-emerald-400'
-                          : autoSyncMode === 'standby_5m'
-                            ? 'bg-amber-400'
-                            : 'bg-slate-600'
-                      }`}
-                    />
+                    <span className={`w-2 h-2 rounded-full group-hover:hidden ${dotClass}`} />
                     <RefreshCw className="w-4 h-4 text-slate-300 hidden group-hover:block" />
                   </>
                 )}
@@ -188,7 +217,7 @@ export function TopNav({
               <span className="font-medium text-slate-100 truncate max-w-[140px] xl:max-w-[220px] hidden md:inline">
                 {profileLabel}
               </span>
-              <span className="text-slate-400 tabular-nums whitespace-nowrap">{syncStatusText}</span>
+              <span className={`tabular-nums whitespace-nowrap ${statusTextClass}`}>{syncStatusText}</span>
             </button>
           )}
 

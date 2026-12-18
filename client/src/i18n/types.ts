@@ -59,6 +59,15 @@ export interface TranslationDict {
     autoSyncAlways1m: string;
     autoSyncStandby5m: string;
     autoSyncOff: string;
+    syncState: Record<'never' | 'syncing' | 'synced' | 'stale' | 'error' | 'rate_limit', string>;
+    dataAge: (relative: string) => string;
+    dataFresh: string;
+    syncTipData: (time: string) => string;
+    syncTipChecked: (time: string) => string;
+    syncTipDelay: string;
+    syncTipStale: string;
+    syncTipRateLimit: string;
+    syncTipClick: string;
   };
   kpi: {
     progress: string;

@@ -130,6 +130,10 @@ export interface ProfileSyncStatus {
   autoSyncMode?: 'off' | 'active_1m' | 'standby_5m';
   minecraftRunning?: boolean | null;
   nextAutoSyncAt?: number | null;
+  /** When Hypixel produced the data we last saw (ms). Older than lastProfileSyncAt because the API lags. */
+  dataUpdatedAt?: number | null;
+  /** Set with lastProfileSyncStatus 'error' so the UI can tell a rate limit from a real failure. */
+  lastErrorKind?: 'rate_limit' | 'other' | null;
 }
 
 export interface AppSettings {

@@ -490,7 +490,7 @@ function AppInner(
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenCommandMenu={() => setCommandMenuOpen(true)}
         linkedProfileName={linkedProfileName}
-        lastProfileSyncAt={state.profileSyncStatus?.lastProfileSyncAt ?? null}
+        profileSyncStatus={state.profileSyncStatus ?? null}
         profileSyncing={profileSyncing || startupProfileSyncing}
         autoSyncMode={state.profileSyncStatus?.autoSyncMode ?? (state.settings.skyblockAutoSync ? 'active_1m' : 'off')}
         minecraftRunning={state.profileSyncStatus?.minecraftRunning ?? null}

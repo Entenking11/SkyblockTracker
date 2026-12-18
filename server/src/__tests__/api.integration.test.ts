@@ -777,9 +777,12 @@ describe('API & SQLite integration', () => {
     expect(emitted.length).toBe(1);
     expect(secondStatus.lastProfileSyncAt).toBe(firstSyncAt);
 
+    // Hypixel refreshed (newer lastUpdated) without data changes: no full sync, but the
+    // data age shown in the nav moves forward, so the client is told once.
     const thirdStatus = await syncSvc.syncNow({ isAutoSync: true, lightMode: false });
-    expect(emitted.length).toBe(1);
+    expect(emitted.length).toBe(2);
     expect(thirdStatus.lastProfileSyncAt).toBe(firstSyncAt);
+    expect(thirdStatus.dataUpdatedAt).toBe(t2 * 1000);
 
     const runtimeStatus = syncSvc.getRuntimeProfileSyncStatus();
     expect(runtimeStatus.nextAutoSyncAt).toBe(t2 * 1000 + 180_000 + 3_000);

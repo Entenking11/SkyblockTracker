@@ -22,6 +22,12 @@ import {
 } from '@skyblock-tracker/shared';
 import { normalizeWikiKey } from '../wiki/wikitextParser.js';
 
+/** Elite reports lastUpdated in seconds; accept milliseconds too in case that ever changes. */
+function apiSecondsToMs(value: number | null | undefined): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  return value > 1e12 ? value : value * 1000;
+}
+
 /** Hypixel IDs whose in-game name is not just the ID in title case. */
 const FORGE_ID_NAME_ALIASES: Record<string, string> = {
   DIVAN_PENDANT: 'Pendant of Divan',
@@ -479,6 +485,13 @@ export class ProfileSyncService {
           updatedClock.nextScheduledProbeAt =
             Date.now() + (isLightMode ? UNCHANGED_RETRY_IDLE_MS : UNCHANGED_RETRY_ACTIVE_MS);
         }
+        const freshAt = apiSecondsToMs(data.apiLastUpdated);
+        if (freshAt !== null && freshAt !== prev.dataUpdatedAt) {
+          const touched = { ...prev, dataUpdatedAt: freshAt };
+          this.db.saveProfileSyncStatus(touched);
+          this.eventBus?.emitStateUpdated('profile-sync');
+          return touched;
+        }
         return prev;
       }
       this.registerUnknownForgeItems(data.forgeProcesses);
@@ -757,6 +770,8 @@ export class ProfileSyncService {
         syncedItemsCount,
         syncedForgeSlotsCount: parsedSlots.length,
         syncedQuickForgeLevel: detectedQuickForge,
+        dataUpdatedAt: apiSecondsToMs(data.apiLastUpdated) ?? prev.dataUpdatedAt ?? null,
+        lastErrorKind: null,
       };
       this.db.saveProfileSyncStatus(okStatus);
       this.eventBus?.emitStateUpdated('profile-sync');
@@ -778,6 +793,7 @@ export class ProfileSyncService {
         ...prev,
         lastProfileSyncStatus: 'error',
         lastProfileSyncMessage: msg,
+        lastErrorKind: err instanceof ProfileApiError && err.code === 'rate_limit' ? 'rate_limit' : 'other',
       };
       this.db.saveProfileSyncStatus(errStatus);
       this.eventBus?.emitStateUpdated('profile-sync');
