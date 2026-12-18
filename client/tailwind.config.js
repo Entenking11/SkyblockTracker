@@ -66,18 +66,18 @@ const SHADE_LIGHTNESS = { 50: 96, 100: 91, 200: 83, 300: 72, 400: 62, 500: 52, 6
  * existing `teal-*` class follows the chosen accent. Names follow SkyBlock materials.
  */
 const ACCENTS = {
-  mithril: { hue: 174, sat: 32 },
-  saphir: { hue: 213, sat: 44 },
-  amethyst: { hue: 262, sat: 34 },
-  jade: { hue: 146, sat: 28 },
+  mithril: { hue: 174, sat: 46 },
+  saphir: { hue: 213, sat: 58 },
+  amethyst: { hue: 262, sat: 50 },
+  jade: { hue: 146, sat: 42 },
 };
-const DEFAULT_ACCENT = 'mithril';
+const DEFAULT_ACCENT = 'amethyst';
 
 /** Status colors, muted the same way: done, forge/time, error. */
 const MUTED_FAMILIES = {
-  emerald: { hue: 150, sat: 36 },
-  amber: { hue: 38, sat: 60 },
-  rose: { hue: 352, sat: 50 },
+  emerald: { hue: 150, sat: 48 },
+  amber: { hue: 38, sat: 74 },
+  rose: { hue: 352, sat: 62 },
 };
 
 /** Rarity / gem colors stay Tailwind's own values (they mirror the game's colors). */

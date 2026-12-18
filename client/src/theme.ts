@@ -7,10 +7,10 @@ export const ACCENT_OPTIONS = ['mithril', 'saphir', 'amethyst', 'jade'] as const
 export type AccentPreference = (typeof ACCENT_OPTIONS)[number];
 /** Swatch colors for the picker (accent-fill of each palette in dark mode). */
 export const ACCENT_SWATCH: Record<AccentPreference, string> = {
-  mithril: 'hsl(174 36% 45%)',
-  saphir: 'hsl(213 48% 50%)',
-  amethyst: 'hsl(262 38% 55%)',
-  jade: 'hsl(146 32% 42%)',
+  mithril: 'hsl(174 50% 42%)',
+  saphir: 'hsl(213 62% 50%)',
+  amethyst: 'hsl(262 54% 58%)',
+  jade: 'hsl(146 46% 40%)',
 };
 
 const THEME_STORAGE_KEY = 'skyblock_theme_v1';
@@ -25,18 +25,18 @@ const TITLE_BAR: Record<ResolvedTheme, { color: string; symbolColor: string }> =
 export function loadThemePreference(): ThemePreference {
   try {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return raw === 'dark' || raw === 'light' || raw === 'system' ? raw : 'system';
+    return raw === 'dark' || raw === 'light' || raw === 'system' ? raw : 'dark';
   } catch {
-    return 'system';
+    return 'dark';
   }
 }
 
 export function loadAccentPreference(): AccentPreference {
   try {
     const raw = window.localStorage.getItem(ACCENT_STORAGE_KEY);
-    return (ACCENT_OPTIONS as readonly string[]).includes(raw ?? '') ? (raw as AccentPreference) : 'mithril';
+    return (ACCENT_OPTIONS as readonly string[]).includes(raw ?? '') ? (raw as AccentPreference) : 'amethyst';
   } catch {
-    return 'mithril';
+    return 'amethyst';
   }
 }
 

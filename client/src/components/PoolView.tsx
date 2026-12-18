@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Search, Shield, Wrench } from 'lucide-react';
+import { ChevronRight, Search, Shield, Wrench } from 'lucide-react';
 import {
   classifyStorageCategory,
   formatCompactPoolEntry,
@@ -29,6 +29,7 @@ import {
 import { HotmPowderStrip } from './HotmPowderStrip';
 import type { DrawerSelection } from './ItemDetailDrawer';
 import { ItemIcon } from './ItemIcon';
+import { StorageList } from './StorageList';
 
 interface PoolViewProps {
   items: ItemDefinition[];
@@ -386,6 +387,8 @@ export function PoolView({
           formatted.tier ? `${displayName}\n${formatted.breakdownTooltip}` : displayName;
 
         return {
+          key: itemId,
+          tooltip: breakdownTooltip,
           itemId,
           qtyBase: qty,
           displayQty: formatted.displayQty,
@@ -439,31 +442,6 @@ export function PoolView({
     return groups;
   }, [entries]);
 
-
-  const renderRow = (entry: (typeof entries)[number]) => {
-    const isSelected =
-      selectedItem?.kind === entry.drawerKind &&
-      selectedItem.itemId === entry.itemId &&
-      !selectedItem.coopMemberUuid;
-    return (
-      <button
-        key={entry.itemId}
-        type="button"
-        onClick={() => onSelectItem({ kind: entry.drawerKind, itemId: entry.itemId, tierId: entry.clickedTierId })}
-        title={entry.breakdownTooltip}
-        aria-pressed={isSelected}
-        className={`w-full flex items-center justify-between gap-3 px-3 py-2 min-h-[48px] rounded-md border-b border-sky-border/70 text-left transition-colors duration-150 ${
-          isSelected ? 'bg-sky-selected' : 'hover:bg-sky-elevated'
-        }`}
-      >
-        <span className="flex items-center gap-3 min-w-0">
-          <ItemIcon itemId={entry.displayIconId} name={entry.displayName} rarity={entry.rarity} size="sm" />
-          <span className="text-[14px] font-medium leading-snug break-words text-slate-100">{entry.displayName}</span>
-        </span>
-        <span className="text-[14px] font-semibold text-slate-100 tabular-nums shrink-0">{entry.formattedQty}</span>
-      </button>
-    );
-  };
 
   const hasGear = filteredWardrobeSets.length > 0 || filteredSyncedDrills.length > 0;
   const selectedArmorKey = selectedItem?.kind === 'armor' ? selectedItem.selectionKey : null;
@@ -529,32 +507,19 @@ export function PoolView({
           {entries.length === 0 ? (
             !hasGear && <div className="panel px-6 py-10 text-center text-base text-slate-400">{t.pool.emptyText}</div>
           ) : (
-            categoryGroups.map(([cat, catEntries]) => {
-              const isCollapsed = collapsedCategories.has(cat);
-              return (
-                <div key={cat}>
-                  <button
-                    type="button"
-                    onClick={() => toggleCategory(cat)}
-                    aria-expanded={!isCollapsed}
-                    className="h-9 inline-flex items-center gap-2 px-1 text-sm font-semibold text-slate-300 hover:text-white transition-colors duration-150"
-                  >
-                    {isCollapsed ? (
-                      <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-slate-400" aria-hidden="true" />
-                    )}
-                    {t.pool.storageCategories[cat]}
-                    <span className="text-xs font-medium text-slate-500 tabular-nums">{catEntries.length}</span>
-                  </button>
-                  {!isCollapsed && (
-                    <div className="panel p-1.5">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 [&>*:last-child]:border-b-0 md:[&>*:nth-last-child(2):nth-child(odd)]:border-b-0">{catEntries.map(renderRow)}</div>
-                    </div>
-                  )}
-                </div>
-              );
-            })
+            <StorageList
+              groups={categoryGroups.map(([cat, catEntries]) => ({
+                id: cat,
+                label: t.pool.storageCategories[cat],
+                entries: catEntries,
+              }))}
+              collapsed={collapsedCategories as ReadonlySet<string>}
+              onToggleGroup={(id) => toggleCategory(id as StorageCategory)}
+              isSelected={(entry) =>
+                selectedItem?.kind === entry.drawerKind && selectedItem.itemId === entry.itemId && !selectedItem.coopMemberUuid
+              }
+              onSelect={(entry) => onSelectItem({ kind: entry.drawerKind, itemId: entry.itemId, tierId: entry.clickedTierId })}
+            />
           )}
         </section>
 

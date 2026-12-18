@@ -78,7 +78,6 @@ export interface TranslationDict {
     focusBadge: string;
     pausedBadge: string;
     upgradeLabel: string;
-    fullLabel: string;
     openDrawerTitle: string;
     completeButton: string;
     removeGoalTitle: string;
@@ -100,8 +99,6 @@ export interface TranslationDict {
     readyLabel: string;
     petsTitle: string;
     noMiningPets: string;
-    storageTitle: string;
-    storageSearchPlaceholder: string;
     inventoryApiOffNotice: string;
     emptyStorage: string;
     syncedAtLabel: string;
@@ -189,25 +186,27 @@ export interface TranslationDict {
     storageCategories: Record<StorageCategory, string>;
   };
   drawer: {
-    compositionHeading: string;
+    stockHeading: string;
+    inStorage: string;
+    inForge: string;
+    editAmount: string;
+    unitLabel: string;
+    forgeHeading: string;
+    stillNeeded: (amount: string) => string;
+    kindMaterial: string;
+    kindForge: string;
+    kindPet: string;
+    kindPowder: string;
     compositionTotal: string;
     compositionOther: string;
     done: string;
-    missingAmount: (amount: string) => string;
-    poolAmount: (amount: string) => string;
-    rawLine: (rawQty: string, creditedQty: string) => string;
-    inForgeCount: (count: number) => string;
-    tierLabel: string;
-    baseLabel: (qty: string) => string;
     petRarityLabel: string;
     katUpgradesLabel: string;
     katCoinsOnly: string;
     inventoryLabel: string;
-    forgedInventoryLabel: string;
     quickInputPlaceholder: string;
     addBtn: string;
     maxBtn: string;
-    theForgeLabel: string;
     elapsedOptional: string;
     hoursShort: string;
     minsShort: string;
@@ -232,7 +231,6 @@ export interface TranslationDict {
     gemstonesCountLabel: (count: number) => string;
     recipeInfoLabel: string;
     recipeTypeForge: string;
-    recipeTypeCraft: string;
     obtainLabel: string;
     obtainHints: {
       ore: string;
@@ -243,7 +241,6 @@ export interface TranslationDict {
     };
     hotmReqBadge: (level: number) => string;
     upgradesFromLabel: (name: string) => string;
-    forgeDurationLabel: string;
   };
   addGoal: {
     title: string;

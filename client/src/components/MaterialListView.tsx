@@ -232,7 +232,7 @@ export function MaterialListView({ items, rawMaterials, forgeSteps, selectedItem
       <div className="panel p-1.5">
         {/* The two steps of every goal, in order: mine first, then forge. */}
         <div className="grid grid-cols-2 gap-1.5" role="tablist" aria-label={t.materials.needsHeading}>
-          {steps.map((s, idx) => {
+          {steps.map((s) => {
             const Icon = s.icon;
             const active = s.id === step;
             return (
@@ -251,13 +251,6 @@ export function MaterialListView({ items, rawMaterials, forgeSteps, selectedItem
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <span
-                    className={`inline-flex w-6 h-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
-                      active ? 'bg-teal-500/20 text-teal-300' : 'bg-sky-hover text-slate-400'
-                    }`}
-                  >
-                    {idx + 1}
-                  </span>
                   <Icon className={`w-4 h-4 ${active ? 'text-teal-300' : 'text-slate-400'}`} aria-hidden="true" />
                   <span className={`text-[15px] font-semibold ${active ? 'text-white' : 'text-slate-300'}`}>{s.label}</span>
                   <span

@@ -79,9 +79,11 @@ const SOUND_PATTERNS: Record<
     { freq: 659.25, delay: 0.1, duration: 0.28, type: 'sine', peakFactor: 1.0 },
     { freq: 783.99, delay: 0.2, duration: 0.34, type: 'sine', peakFactor: 1.0 },
   ],
+  // Low, falling double knock: clearly apart from the rising chime and the bright ping.
   bell: [
-    { freq: 880, delay: 0, duration: 0.42, type: 'triangle', peakFactor: 0.9 },
-    { freq: 1318.5, delay: 0.08, duration: 0.48, type: 'sine', peakFactor: 0.75 },
+    { freq: 392, delay: 0, duration: 0.14, type: 'square', peakFactor: 0.45 },
+    { freq: 392, delay: 0.17, duration: 0.14, type: 'square', peakFactor: 0.45 },
+    { freq: 261.63, delay: 0.34, duration: 0.3, type: 'square', peakFactor: 0.5 },
   ],
   anvil: [
     { freq: 587.33, delay: 0, duration: 0.16, type: 'triangle', peakFactor: 1.0 },

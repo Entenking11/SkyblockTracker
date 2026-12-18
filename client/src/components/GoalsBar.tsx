@@ -123,9 +123,7 @@ export function GoalsBar({
               const isActive = goal.active !== false;
               const isFocused = focusedGoalId === goal.id;
               const isPowder = isPowderItemId(goal.itemId);
-              const stepSize = isPowder ? (goal.quantity >= 1_000_000 ? 500_000 : 100_000) : 1;
-              const minQty = isPowder ? 100_000 : 1;
-              const qtyLabel = isPowder ? formatCompactNumber(goal.quantity, lang) : `${goal.quantity}×`;
+              const qtyLabel = isPowder ? formatCompactNumber(goal.quantity, lang) : '';
               const qtyTitle = isPowder
                 ? goal.quantity.toLocaleString(lang === 'en' ? 'en-US' : 'de-DE')
                 : undefined;
@@ -178,10 +176,8 @@ export function GoalsBar({
                                 formatPetRarityLabel(goal.katFromRarity),
                                 formatPetRarityLabel(goal.targetRarity)
                               )
-                            : recipe?.upgradesFrom
-                              ? goal.upgradeOnly
-                                ? t.goals.upgradeLabel
-                                : t.goals.fullLabel
+                            : recipe?.upgradesFrom && goal.upgradeOnly
+                              ? t.goals.upgradeLabel
                               : null}
                       </span>
                     </span>
@@ -190,15 +186,6 @@ export function GoalsBar({
                   <div className="flex items-center gap-1 ml-auto shrink-0">
                     {/* Secondary actions stay out of the way until the row is hovered or focused. */}
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150">
-                      {recipe?.upgradesFrom && (
-                        <button
-                          type="button"
-                          onClick={() => void onUpdateGoal(goal.id, { upgradeOnly: !goal.upgradeOnly })}
-                          className="btn-ghost text-xs"
-                        >
-                          {goal.upgradeOnly ? t.goals.fullLabel : t.goals.upgradeLabel}
-                        </button>
-                      )}
                       <button
                         type="button"
                         onClick={() => onToggleFocus(isFocused ? null : goal.id)}
@@ -220,27 +207,11 @@ export function GoalsBar({
                       </button>
                     </div>
 
-                    <div className="h-9 inline-flex items-center rounded-lg bg-sky-elevated group-hover:bg-sky-hover transition-colors duration-150">
-                      <button
-                        type="button"
-                        aria-label="-"
-                        onClick={() => void onUpdateGoal(goal.id, { quantity: Math.max(minQty, goal.quantity - stepSize) })}
-                        className="h-9 w-8 inline-flex items-center justify-center rounded-l-lg text-slate-400 hover:text-white"
-                      >
-                        −
-                      </button>
-                      <span title={qtyTitle} className="min-w-[2.5rem] text-center text-sm font-semibold text-slate-100 tabular-nums">
+                    {isPowder && (
+                      <span title={qtyTitle} className="px-2 text-sm font-semibold text-slate-100 tabular-nums">
                         {qtyLabel}
                       </span>
-                      <button
-                        type="button"
-                        aria-label="+"
-                        onClick={() => void onUpdateGoal(goal.id, { quantity: goal.quantity + stepSize })}
-                        className="h-9 w-8 inline-flex items-center justify-center rounded-r-lg text-slate-400 hover:text-white"
-                      >
-                        +
-                      </button>
-                    </div>
+                    )}
 
                     <button
                       type="button"

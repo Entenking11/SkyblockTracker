@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Flame, Hammer, Pencil, SlidersHorizontal, Wrench, X } from 'lucide-react';
+import { Check, ChevronRight, ExternalLink, Flame, Pencil, Wrench, X } from 'lucide-react';
 import {
   convertBaseToTier,
   countOwnedPetsAtLeastRarity,
@@ -119,6 +119,27 @@ interface ItemDetailDrawerProps {
 
 function buildWikiUrl(name: string): string {
   return `https://hypixelskyblock.minecraft.wiki/w/${encodeURIComponent(name.trim().replace(/\s+/g, '_')).replace(/%2F/g, '/')}`;
+}
+
+/** One block of the side panel: a quiet heading, optional value on the right, then content. */
+function DrawerSection({
+  title,
+  aside,
+  children,
+}: {
+  title: string;
+  aside?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="px-6 py-5">
+      <div className="flex items-baseline justify-between gap-3 mb-2">
+        <h3 className="text-sm font-semibold text-slate-300">{title}</h3>
+        {aside && <span className="text-sm font-medium text-slate-400 tabular-nums">{aside}</span>}
+      </div>
+      {children}
+    </section>
+  );
 }
 
 function DrawerShell({
@@ -294,12 +315,7 @@ function DrawerActiveSlotsSection({
   if (slots.length === 0) return null;
 
   return (
-    <div className="px-6 py-5 space-y-3">
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
-        <Flame className="w-4 h-4 text-amber-400" />
-        <span>{t.drawer.activeForgeSlotsLabel}</span>
-      </div>
-
+    <DrawerSection title={t.drawer.activeForgeSlotsLabel}>
       <div className="space-y-2">
         {slots.map((slot) => {
           const remainingSec = getForgeSlotRemainingSec(slot, nowMs);
@@ -314,12 +330,8 @@ function DrawerActiveSlotsSection({
           return (
             <div
               key={slot.id}
-              className={`rounded-xl border p-3.5 space-y-2 ${
-                isDone
-                  ? 'bg-emerald-500/[0.08] border-emerald-500/40'
-                  : isHighlighted
-                    ? 'bg-amber-500/[0.08] border-amber-500/45'
-                    : 'bg-sky-bg border-sky-border'
+              className={`rounded-lg p-3 space-y-2 ${
+                isDone ? 'bg-emerald-500/10' : isHighlighted ? 'bg-amber-500/10' : 'bg-sky-bg'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -346,7 +358,7 @@ function DrawerActiveSlotsSection({
           );
         })}
       </div>
-    </div>
+    </DrawerSection>
   );
 }
 
@@ -384,13 +396,9 @@ function DrawerRecipeInfoSection({
             : t.drawer.obtainHints.other;
 
     return (
-      <div className="px-6 py-5 space-y-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
-          <Hammer className="w-4 h-4 text-teal-400" />
-          <span>{t.drawer.obtainLabel}</span>
-        </div>
+      <DrawerSection title={t.drawer.obtainLabel}>
         <p className="text-sm text-slate-400 leading-relaxed">{hint}</p>
-      </div>
+      </DrawerSection>
     );
   }
 
@@ -399,105 +407,57 @@ function DrawerRecipeInfoSection({
   const isForge = activeRecipe.recipeType === 'forge';
 
   return (
-    <div className="px-6 py-5 space-y-3">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          {isForge ? (
-            <Flame className="w-4 h-4 text-amber-400" />
-          ) : (
-            <Hammer className="w-4 h-4 text-teal-400" />
-          )}
-          <span className="text-sm font-semibold text-slate-300">{t.drawer.recipeInfoLabel}</span>
-          <span
-            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
-              isForge
-                ? 'bg-amber-500/15 border-amber-500/35 text-amber-200'
-                : 'bg-teal-500/15 border-teal-500/35 text-teal-200'
-            }`}
-          >
-            {isForge ? t.drawer.recipeTypeForge : t.drawer.recipeTypeCraft}
-          </span>
-          {activeRecipe.hotmReq && activeRecipe.hotmReq > 0 && (
-            <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/[0.06] border border-sky-border text-slate-300 tabular-nums">
-              {t.drawer.hotmReqBadge(activeRecipe.hotmReq)}
-            </span>
-          )}
-        </div>
-        {activeRecipe.forgeTimeSec > 0 && (
-          <span className="text-sm font-medium text-amber-300 tabular-nums">
-            {formatDur(activeRecipe.forgeTimeSec)}
-          </span>
-        )}
-      </div>
-
-      {activeRecipe.upgradesFrom && (
-        <div className="text-xs text-slate-400">
-          {t.drawer.upgradesFromLabel(upgradeBaseItem?.name ?? activeRecipe.upgradesFrom)}
-        </div>
+    <DrawerSection
+      title={isForge ? t.drawer.recipeTypeForge : t.drawer.recipeInfoLabel}
+      aside={activeRecipe.forgeTimeSec > 0 ? formatDur(activeRecipe.forgeTimeSec) : undefined}
+    >
+      {(activeRecipe.upgradesFrom || (activeRecipe.hotmReq && activeRecipe.hotmReq > 0)) && (
+        <p className="text-xs text-slate-400 mb-2">
+          {[
+            activeRecipe.upgradesFrom ? t.drawer.upgradesFromLabel(upgradeBaseItem?.name ?? activeRecipe.upgradesFrom) : null,
+            activeRecipe.hotmReq && activeRecipe.hotmReq > 0 ? t.drawer.hotmReqBadge(activeRecipe.hotmReq) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
       )}
-
       {activeRecipe.ingredients.length > 0 && (
-        <div className="space-y-1.5">
+        <div className="divide-y divide-sky-border/70">
           {activeRecipe.ingredients.map((ing) => {
             const ingItem = itemsById.get(ing.itemId);
             const ingRecipe = recipesById.get(ing.itemId);
             const targetKind: 'forge' | 'pool' =
               ingRecipe?.recipeType === 'forge' || ingItem?.category === 'forged' ? 'forge' : 'pool';
-            const content = (
-              <>
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <ItemIcon
-                    itemId={ing.itemId}
-                    name={ingItem?.name ?? ing.itemId}
-                    rarity={ingItem?.rarity ?? 'common'}
-                    size="sm"
-                  />
-                  <span className={`text-sm font-medium truncate ${RARITY_TEXT_CLASS[ingItem?.rarity ?? 'common']}`}>
-                    {ingItem?.name ?? ing.itemId}
-                  </span>
-                </span>
-                <span className="text-sm font-semibold text-slate-200 tabular-nums shrink-0">
-                  {formatQty(ing.qty)}×
-                </span>
-              </>
-            );
-
-            if (ingItem && onSelectItem) {
-              return (
-                <button
-                  key={ing.itemId}
-                  type="button"
-                  onClick={() => onSelectItem({ kind: targetKind, itemId: ing.itemId })}
-                  className="w-full px-3 py-2 rounded-lg bg-sky-bg border border-sky-border hover:bg-sky-elevated hover:border-sky-border-strong flex items-center justify-between gap-2 text-left transition"
-                >
-                  {content}
-                </button>
-              );
-            }
-
             return (
-              <div
+              <button
                 key={ing.itemId}
-                className="px-3 py-2 rounded-lg bg-sky-bg border border-sky-border flex items-center justify-between gap-2"
+                type="button"
+                disabled={!ingItem || !onSelectItem}
+                onClick={() => onSelectItem?.({ kind: targetKind, itemId: ing.itemId })}
+                className="w-full flex items-center gap-3 py-2 px-1 -mx-1 rounded-md text-left enabled:hover:bg-sky-elevated transition-colors duration-150"
               >
-                {content}
-              </div>
+                <ItemIcon itemId={ing.itemId} name={ingItem?.name ?? ing.itemId} rarity={ingItem?.rarity ?? 'common'} size="sm" />
+                <span className="flex-1 min-w-0 text-sm text-slate-200 truncate">{ingItem?.name ?? ing.itemId}</span>
+                <span className="text-sm font-semibold text-slate-100 tabular-nums shrink-0">{formatQty(ing.qty)}×</span>
+              </button>
             );
           })}
         </div>
       )}
-    </div>
+    </DrawerSection>
   );
 }
 
 function DrawerFooterActions({
   usedBy,
+  formatUsedBy,
   editItemId,
   wikiUrl,
   showEditRecipe,
   onOpenRecipeEditor,
 }: {
   usedBy?: Array<{ goalId: string; goalItemName: string; quantity: number }>;
+  formatUsedBy?: (qty: number) => string;
   editItemId?: string | null;
   wikiUrl: string;
   showEditRecipe: boolean;
@@ -514,7 +474,9 @@ function DrawerFooterActions({
             {usedBy.map((u) => (
               <li key={u.goalId} className="flex items-center justify-between gap-2 text-sm text-slate-200">
                 <span className="leading-snug font-medium">{u.goalItemName}</span>
-                <span className="text-slate-400 tabular-nums shrink-0">{formatQty(u.quantity)}×</span>
+                <span className="text-slate-400 tabular-nums shrink-0">
+                  {formatUsedBy ? formatUsedBy(u.quantity) : `${formatQty(u.quantity)}×`}
+                </span>
               </li>
             ))}
           </ul>
@@ -526,9 +488,9 @@ function DrawerFooterActions({
           <button
             type="button"
             onClick={() => onOpenRecipeEditor(editItemId)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-elevated hover:bg-sky-hover border border-sky-border text-sm font-medium text-slate-200 transition"
+            className="btn-subtle"
           >
-            <Pencil className="w-4 h-4 text-teal-400" />
+            <Pencil className="w-4 h-4" aria-hidden="true" />
             {t.drawer.editRecipe}
           </button>
         )}
@@ -537,9 +499,9 @@ function DrawerFooterActions({
           href={wikiUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-elevated hover:bg-sky-hover border border-sky-border text-sm font-medium text-slate-200 transition"
+          className="btn-subtle"
         >
-          <ExternalLink className="w-4 h-4 text-sky-400" />
+          <ExternalLink className="w-4 h-4" aria-hidden="true" />
           {t.drawer.wiki}
         </a>
       </div>
@@ -574,6 +536,7 @@ export function ItemDetailDrawer({
   const [elapsedMins, setElapsedMins] = useState('');
   const [startingForge, setStartingForge] = useState(false);
   const [forgeError, setForgeError] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
 
   const [renderedSelection, setRenderedSelection] = useState<DrawerSelection | null>(selection);
   const [isVisible, setIsVisible] = useState(Boolean(selection));
@@ -605,6 +568,7 @@ export function ItemDetailDrawer({
     setElapsedHours('');
     setElapsedMins('');
     setForgeError(null);
+    setEditOpen(false);
   }, [selection?.itemId, selection?.kind, selection?.tierId, selection?.selectionKey]);
 
   useEffect(() => {
@@ -1058,107 +1022,111 @@ export function ItemDetailDrawer({
     activeForgeStep.canForgeNowCount > 0 &&
     hasFreeSlot;
 
+  const fmtAmount = (value: number) => (isPowder ? formatCompactNumber(value, lang) : formatQty(value));
+  const unitShort = petDef ? '' : activeTier?.shortLabel ?? '';
+  const isDone = requiredBase > 0 && missingBase <= 0.001;
+  const kindLabel = petDef
+    ? t.drawer.kindPet
+    : isForgeView || isEditingForgedTier
+      ? t.drawer.kindForge
+      : isPowder
+        ? t.drawer.kindPowder
+        : t.drawer.kindMaterial;
+  const barColor = isDone ? 'bg-emerald-400' : isForgeView || isEditingForgedTier ? 'bg-amber-400' : 'bg-teal-400';
+  const usedByFormat = (qty: number) =>
+    activeSelection.kind === 'raw' && !petDef
+      ? `${fmtAmount(convertBaseToTier(qty, tierBaseUnits))}${unitShort ? ` ${unitShort}` : '×'}`
+      : `${formatQty(qty)}×`;
+
+  const unitSwitcher =
+    !petDef && fam && fam.tiers.length > 1 ? (
+      <div className="mt-4 flex items-center gap-3">
+        <span className="text-xs text-slate-400">{t.drawer.unitLabel}</span>
+        <div className="inline-flex p-0.5 rounded-lg bg-sky-bg" role="radiogroup" aria-label={t.drawer.unitLabel}>
+          {fam.tiers.map((tier) => {
+            const active = activeTier?.id === tier.id;
+            return (
+              <button
+                key={tier.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                title={tier.label}
+                onClick={() => setSelectedTierId(tier.id)}
+                className={`h-7 px-2.5 rounded-md text-xs font-medium transition-colors duration-150 ${
+                  active ? 'bg-sky-hover text-white' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {tier.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    ) : null;
+
   return (
     <DrawerShell visible={isVisible} closeAria={t.drawer.closeAria} onClose={onClose}>
-      {/* Header */}
-      <div className="px-6 pt-5 pb-3 flex items-start justify-between gap-4">
+      {/* Header: what this is, nothing else */}
+      <div className="px-6 pt-5 pb-4 flex items-start justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           <ItemIcon itemId={headerIconId} name={tierLabel} rarity={displayRarity} size="xl" />
           <div className="min-w-0">
-            <h2 className={`text-xl font-bold leading-snug break-words ${RARITY_TEXT_CLASS[displayRarity]}`}>
+            <h2 className={`text-xl font-semibold leading-snug break-words ${RARITY_TEXT_CLASS[displayRarity]}`}>
               {tierLabel}
             </h2>
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              {coopMember && (
-                <span className="px-2 py-0.5 rounded-md bg-teal-500/15 border border-teal-500/35 text-[11px] font-semibold text-teal-200">
-                  {t.drawer.coopMemberBadge(coopMember.username)}
-                </span>
-              )}
-              <p className="text-sm text-slate-400">
-                {requiredBase > 0
-                  ? missingBase <= 0.001
-                    ? t.drawer.done
-                    : t.drawer.missingAmount(
-                        isPowder
-                          ? formatCompactNumber(missingBase, lang)
-                          : `${formatQty(missingTier)} ${!petDef ? (activeTier?.shortLabel ?? '') : ''}`.trim()
-                      )
-                  : t.drawer.poolAmount(
-                      isPowder
-                        ? formatCompactNumber(displayOwnedCount, lang)
-                        : formatQty(convertBaseToTier(displayOwnedCount, inputMultiplier))
-                    )}
-              </p>
-            </div>
+            <p className="mt-0.5 text-sm text-slate-400">
+              {kindLabel}
+              {coopMember ? ` · ${t.drawer.coopMemberBadge(coopMember.username)}` : ''}
+            </p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="p-2.5 -mr-1.5 -mt-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition shrink-0"
-          aria-label={t.drawer.closeAria}
-        >
+        <button type="button" onClick={onClose} className="btn-icon -mr-2 -mt-1 shrink-0" aria-label={t.drawer.closeAria}>
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
-        {/* Progress */}
-        {requiredBase > 0 && (
-          <div className="px-6 py-5 space-y-3">
-            <div className="flex items-baseline justify-between text-base tabular-nums">
-              <span className="font-semibold text-slate-100">
-                {isPowder
-                  ? `${formatCompactNumber(effOwnedTier, lang)} / ${formatCompactNumber(requiredTier, lang)}`
-                  : `${formatQty(effOwnedTier)} / ${formatQty(requiredTier)}`}
-              </span>
-              <span className="text-sm font-semibold text-slate-400">
-                {lang === 'en' ? `${Math.round(progressPct)}%` : `${Math.round(progressPct)} %`}
-              </span>
-            </div>
-            <div className="h-2.5 rounded-full bg-sky-hover overflow-hidden">
+      <div className="flex-1 overflow-y-auto divide-y divide-sky-border/70">
+        {/* Progress (or plain stock when no goal needs it) */}
+        <section className="px-6 pt-1 pb-5">
+          {requiredBase > 0 ? (
+            <>
+              <div className="flex items-end justify-between gap-3">
+                <div className="tabular-nums">
+                  <span className="font-display text-[32px] leading-none font-semibold text-slate-100">
+                    {fmtAmount(effOwnedTier)}
+                  </span>
+                  <span className="text-lg text-slate-500"> / {fmtAmount(requiredTier)}</span>
+                </div>
+                <span className={`text-sm font-semibold tabular-nums ${isDone ? 'text-emerald-300' : 'text-slate-300'}`}>
+                  {isDone ? t.drawer.done : t.drawer.stillNeeded(fmtAmount(missingTier))}
+                </span>
+              </div>
               <div
-                className={`h-full transition-all duration-300 ${
-                  missingBase <= 0.001
-                    ? 'bg-emerald-400'
-                    : isForgeView || isEditingForgedTier
-                      ? 'bg-amber-400'
-                      : 'bg-teal-400'
-                }`}
-                style={{ width: `${Math.min(100, progressPct)}%` }}
-              />
-            </div>
-            {rawNeed && rawNeed.creditedFromPartsBase > 0 && (
-              <p className="text-sm text-sky-300 tabular-nums">
-                {t.drawer.rawLine(
-                  formatQty(convertBaseToTier(rawOwnedBase, tierBaseUnits)),
-                  formatQty(convertBaseToTier(rawNeed.creditedFromPartsBase, tierBaseUnits))
-                )}
-              </p>
-            )}
-            {activeForgeStep && activeForgeStep.inForge > 0 && (
-              <p className="text-sm text-amber-300 tabular-nums">
-                {t.drawer.inForgeCount(activeForgeStep.inForge)}
-              </p>
-            )}
-          </div>
-        )}
+                className="mt-3 h-2 rounded-full bg-sky-hover overflow-hidden"
+                role="progressbar"
+                aria-valuenow={Math.round(progressPct)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div className={`h-full rounded-full transition-[width] duration-300 ${barColor}`} style={{ width: `${progressPct}%` }} />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="label-muted">{t.drawer.inventoryLabel}</div>
+              <div className="mt-1 font-display text-[32px] leading-none font-semibold text-slate-100 tabular-nums">
+                {fmtAmount(convertBaseToTier(displayOwnedCount, inputMultiplier))}
+              </div>
+            </>
+          )}
+          {unitSwitcher}
+        </section>
 
-        {/* Running Forge Slots for this item */}
-        <DrawerActiveSlotsSection
-          slots={matchingRunningSlots}
-          highlightedSlotId={activeSelection.kind === 'forge' ? activeSelection.activeSlotId : undefined}
-        />
-
-        {/* Pet Rarity Selector */}
+        {/* Pet rarity */}
         {petDef && activePetRarity && (
-          <div className="px-6 py-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-300">{t.drawer.petRarityLabel}</span>
-              <span className="text-sm text-slate-400 tabular-nums">{formatQty(petOwnedAtLeastRarity)}×</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
+          <DrawerSection title={t.drawer.petRarityLabel} aside={`${formatQty(petOwnedAtLeastRarity)}×`}>
+            <div className="flex flex-wrap gap-1.5">
               {petDef.rarities.map((rarity) => {
                 const active = activePetRarity === rarity;
                 const exactCount = effectivePool[getPetPoolKey(petDef.itemId, rarity)] ?? 0;
@@ -1167,10 +1135,9 @@ export function ItemDetailDrawer({
                     key={rarity}
                     type="button"
                     onClick={() => setSelectedTierId(rarity)}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition ${
-                      active
-                        ? 'bg-white/[0.08] border-teal-500/60'
-                        : 'bg-sky-elevated border-sky-border hover:border-sky-border-strong'
+                    aria-pressed={active}
+                    className={`h-8 px-3 rounded-lg text-sm font-semibold transition-colors duration-150 ${
+                      active ? 'bg-sky-hover' : 'hover:bg-sky-elevated'
                     } ${RARITY_TEXT_CLASS[rarity]}`}
                   >
                     {formatPetRarityLabel(rarity)}
@@ -1179,276 +1146,218 @@ export function ItemDetailDrawer({
                 );
               })}
             </div>
-          </div>
+          </DrawerSection>
         )}
 
-        {/* Tier Switcher (non-pet compression families) */}
-        {!petDef && fam && fam.tiers.length > 1 && (
-          <div className="px-6 py-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-300">{t.drawer.tierLabel}</span>
-              <span className="text-sm text-slate-400 tabular-nums">
-                {isEditingForgedTier
-                  ? `${t.drawer.forgedInventoryLabel}: ${formatQty(targetOwnedBase)}`
-                  : t.drawer.baseLabel(formatQty(rawOwnedBase))}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {fam.tiers.map((tier) => {
-                const active = activeTier?.id === tier.id;
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    onClick={() => setSelectedTierId(tier.id)}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
-                      active
-                        ? tier.isForgedEquivalent
-                          ? 'bg-amber-500/20 text-amber-200 border border-amber-500/50'
-                          : 'bg-teal-500/20 text-teal-200 border border-teal-500/50'
-                        : 'bg-sky-elevated text-slate-300 border border-sky-border hover:text-white'
-                    }`}
-                  >
-                    {tier.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {composition && (
-          <div className="px-6 py-5 space-y-2">
-            <span className="text-sm font-semibold text-slate-300">{t.drawer.compositionHeading}</span>
-            <div className="divide-y divide-sky-border/70">
-              {composition.rows.map(({ tier, count, base }) => (
-                <div key={tier.id} className="flex items-center gap-3 py-2">
-                  <ItemIcon itemId={tier.itemId} name={tier.label} rarity={itemsById.get(tier.itemId)?.rarity ?? item.rarity} size="sm" />
-                  <span className="flex-1 min-w-0 text-sm text-slate-200 truncate">{tier.label}</span>
-                  <span className="text-sm font-semibold text-slate-100 tabular-nums">{formatQty(count)}×</span>
-                  <span className="w-24 text-right text-xs text-slate-500 tabular-nums">
-                    {tier.id === activeTier?.id ? '' : `= ${formatQty(convertBaseToTier(base, tierBaseUnits))}`}
+        {/* Your stock: where the number comes from */}
+        <DrawerSection title={t.drawer.stockHeading}>
+          <div className="divide-y divide-sky-border/70">
+            {composition ? (
+              <>
+                {composition.rows.map(({ tier, count, base }) => (
+                  <div key={tier.id} className="flex items-center gap-3 py-2">
+                    <ItemIcon
+                      itemId={tier.itemId}
+                      name={tier.label}
+                      rarity={itemsById.get(tier.itemId)?.rarity ?? item.rarity}
+                      size="sm"
+                    />
+                    <span className="flex-1 min-w-0 text-sm text-slate-200 truncate">{tier.label}</span>
+                    <span className="text-sm font-semibold text-slate-100 tabular-nums">{formatQty(count)}×</span>
+                    <span className="w-24 text-right text-xs text-slate-500 tabular-nums">
+                      {tier.id === activeTier?.id ? '' : `≈ ${formatQty(convertBaseToTier(base, tierBaseUnits))} ${unitShort}`}
+                    </span>
+                  </div>
+                ))}
+                {composition.otherBase > 0.5 && (
+                  <div className="flex items-center gap-3 py-2">
+                    <span className="flex-1 text-sm text-slate-400">{t.drawer.compositionOther}</span>
+                    <span className="w-24 text-right text-xs text-slate-500 tabular-nums">
+                      ≈ {formatQty(convertBaseToTier(composition.otherBase, tierBaseUnits))} {unitShort}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-3 pt-2.5 pb-0.5">
+                  <span className="text-sm font-semibold text-slate-300">{t.drawer.compositionTotal}</span>
+                  <span className="text-sm font-semibold text-slate-100 tabular-nums">
+                    {formatQty(convertBaseToTier(composition.totalBase, tierBaseUnits))} {tierLabel}
                   </span>
                 </div>
-              ))}
-              {composition.otherBase > 0.5 && (
-                <div className="flex items-center gap-3 py-2">
-                  <span className="flex-1 text-sm text-slate-400">{t.drawer.compositionOther}</span>
-                  <span className="w-24 text-right text-xs text-slate-500 tabular-nums">
-                    = {formatQty(convertBaseToTier(composition.otherBase, tierBaseUnits))}
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <span className="text-sm text-slate-300">{t.drawer.inStorage}</span>
+                  <span className="text-sm font-semibold text-slate-100 tabular-nums">
+                    {fmtAmount(convertBaseToTier(targetOwnedBase, inputMultiplier))}
                   </span>
                 </div>
-              )}
-              <div className="flex items-center justify-between gap-3 pt-2.5">
-                <span className="text-sm font-semibold text-slate-300">{t.drawer.compositionTotal}</span>
-                <span className="text-sm font-semibold text-slate-100 tabular-nums">
-                  {formatQty(convertBaseToTier(composition.totalBase, tierBaseUnits))} {tierLabel}
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Pool Stock Display (+ manual controls ONLY when not read-only) */}
-        <div className="px-6 py-5 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-slate-300">
-              {isEditingForgedTier ? `${t.drawer.forgedInventoryLabel} (${tierLabel})` : t.drawer.inventoryLabel}
-            </span>
-            <span className="text-sm font-semibold text-slate-200 tabular-nums shrink-0">
-              {formatQty(convertBaseToTier(targetOwnedBase, inputMultiplier))}
-            </span>
+                {activeForgeStep && activeForgeStep.inForge > 0 && (
+                  <div className="flex items-center justify-between gap-3 py-2">
+                    <span className="text-sm text-slate-300">{t.drawer.inForge}</span>
+                    <span className="text-sm font-semibold text-amber-300 tabular-nums">{formatQty(activeForgeStep.inForge)}</span>
+                  </div>
+                )}
+              </>
+            )}
           </div>
 
           {!effectiveReadOnly && (
-            <>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={quickInput}
-                  onChange={(e) => setQuickInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      submitQuick();
-                    }
-                  }}
-                  placeholder={t.drawer.quickInputPlaceholder}
-                  className="flex-1 px-3.5 py-2.5 rounded-lg bg-sky-bg border border-sky-border text-base text-slate-100 placeholder:text-slate-500 tabular-nums focus:outline-none focus:border-teal-500"
-                />
-                <button
-                  type="button"
-                  onClick={submitQuick}
-                  className="px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-base font-semibold text-accent-on transition"
-                >
-                  {t.drawer.addBtn}
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {(petDef ? [1] : isPowder ? [50_000, 250_000, 1_000_000] : [1, 16, 64]).map((inc) => (
-                  <button
-                    key={inc}
-                    type="button"
-                    onClick={() => onChangePoolQuantity(targetPoolItemId, targetOwnedBase + inc * inputMultiplier)}
-                    className="px-3 py-1.5 rounded-lg bg-sky-elevated hover:bg-teal-600/25 border border-sky-border text-sm font-semibold text-teal-300 tabular-nums transition"
-                  >
-                    +{isPowder ? formatCompactNumber(inc, lang) : inc}
-                  </button>
-                ))}
-                {!petDef && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const neededRaw = isEditingForgedTier
-                        ? forgedTierStep
-                          ? Math.max(0, forgedTierStep.required - forgedTierStep.inForge)
-                          : Math.max(0, Math.ceil(requiredTier))
-                        : activeSelection.kind === 'raw' && rawNeed
-                          ? Math.max(0, rawNeed.requiredBase - rawNeed.creditedFromPartsBase)
-                          : forgeStep
-                            ? Math.max(0, forgeStep.required - forgeStep.inForge)
-                            : rawOwnedBase;
-                      onChangePoolQuantity(targetPoolItemId, neededRaw, targetOwnedBase, tierLabel);
-                    }}
-                    className="px-3.5 py-1.5 rounded-lg bg-sky-elevated hover:bg-sky-hover border border-sky-border text-sm font-semibold text-slate-200 ml-auto"
-                  >
-                    {t.drawer.maxBtn}
-                  </button>
-                )}
-                {targetOwnedBase > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onChangePoolQuantity(targetPoolItemId, 0, targetOwnedBase, tierLabel)}
-                    className={`px-3.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-sm font-semibold text-rose-300 ${petDef ? 'ml-auto' : ''}`}
-                  >
-                    0
-                  </button>
-                )}
-              </div>
-
-              {!petDef && (
-                <div className="pt-1">
-                  <input
-                    type="range"
-                    min={0}
-                    max={sliderMaxBase}
-                    step={sliderStep}
-                    value={Math.min(sliderMaxBase, targetOwnedBase)}
-                    onChange={(e) => onChangePoolQuantity(targetPoolItemId, Number(e.target.value))}
-                    className="w-full sky-slider"
-                  />
+            <div className="mt-3">
+              <button
+                type="button"
+                aria-expanded={editOpen}
+                onClick={() => setEditOpen((v) => !v)}
+                className="btn-ghost -ml-2 text-sm"
+              >
+                <Pencil className="w-4 h-4" aria-hidden="true" />
+                {t.drawer.editAmount}
+              </button>
+              {editOpen && (
+                <div className="mt-3 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={quickInput}
+                      onChange={(e) => setQuickInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          submitQuick();
+                        }
+                      }}
+                      placeholder={t.drawer.quickInputPlaceholder}
+                      aria-label={t.drawer.editAmount}
+                      className="flex-1 h-9 px-3 rounded-lg bg-sky-bg text-sm text-slate-100 placeholder:text-slate-500 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500/60"
+                    />
+                    <button type="button" onClick={submitQuick} className="btn-primary">
+                      {t.drawer.addBtn}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(petDef ? [1] : isPowder ? [50_000, 250_000, 1_000_000] : [1, 16, 64]).map((inc) => (
+                      <button
+                        key={inc}
+                        type="button"
+                        onClick={() => onChangePoolQuantity(targetPoolItemId, targetOwnedBase + inc * inputMultiplier)}
+                        className="btn-subtle h-8 tabular-nums"
+                      >
+                        +{isPowder ? formatCompactNumber(inc, lang) : inc}
+                      </button>
+                    ))}
+                    {!petDef && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const neededRaw = isEditingForgedTier
+                            ? forgedTierStep
+                              ? Math.max(0, forgedTierStep.required - forgedTierStep.inForge)
+                              : Math.max(0, Math.ceil(requiredTier))
+                            : activeSelection.kind === 'raw' && rawNeed
+                              ? Math.max(0, rawNeed.requiredBase - rawNeed.creditedFromPartsBase)
+                              : forgeStep
+                                ? Math.max(0, forgeStep.required - forgeStep.inForge)
+                                : rawOwnedBase;
+                          onChangePoolQuantity(targetPoolItemId, neededRaw, targetOwnedBase, tierLabel);
+                        }}
+                        className="btn-subtle h-8 ml-auto"
+                      >
+                        {t.drawer.maxBtn}
+                      </button>
+                    )}
+                    {targetOwnedBase > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => onChangePoolQuantity(targetPoolItemId, 0, targetOwnedBase, tierLabel)}
+                        className={`btn-subtle h-8 text-rose-300 ${petDef ? 'ml-auto' : ''}`}
+                      >
+                        0
+                      </button>
+                    )}
+                  </div>
+                  {!petDef && (
+                    <input
+                      type="range"
+                      min={0}
+                      max={sliderMaxBase}
+                      step={sliderStep}
+                      value={Math.min(sliderMaxBase, targetOwnedBase)}
+                      onChange={(e) => onChangePoolQuantity(targetPoolItemId, Number(e.target.value))}
+                      aria-label={t.drawer.editAmount}
+                      className="w-full sky-slider"
+                    />
+                  )}
                 </div>
               )}
-            </>
+            </div>
           )}
-        </div>
+        </DrawerSection>
 
-        {/* Kat Upgrades (for Pets) */}
-        {petDef && petDef.katUpgrades.length > 0 && (
-          <div className="px-6 py-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
-              <SlidersHorizontal className="w-4 h-4 text-amber-400" />
-              {t.drawer.katUpgradesLabel}
-            </div>
-            <div className="space-y-2">
-              {petDef.katUpgrades.map((step) => {
-                const matsText =
-                  step.ingredients.length > 0
-                    ? step.ingredients
-                        .map((ing) => `${formatQty(ing.qty)}× ${itemsById.get(ing.itemId)?.name ?? ing.itemId}`)
-                        .join(', ')
-                    : t.drawer.katCoinsOnly;
-                return (
-                  <div
-                    key={`${step.from}_${step.to}`}
-                    className="flex items-center justify-between gap-3 text-sm py-1"
-                  >
-                    <span className="shrink-0 font-medium">
-                      <span className={RARITY_TEXT_CLASS[step.from]}>{formatPetRarityLabel(step.from)}</span>
-                      <span className="text-slate-500 mx-1">→</span>
-                      <span className={RARITY_TEXT_CLASS[step.to]}>{formatPetRarityLabel(step.to)}</span>
-                    </span>
-                    <span className="text-slate-300 text-right leading-snug">{matsText}</span>
-                    <span className="text-xs text-slate-400 shrink-0 tabular-nums">
-                      {formatDur(step.durationSec)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        <DrawerActiveSlotsSection
+          slots={matchingRunningSlots}
+          highlightedSlotId={activeSelection.kind === 'forge' ? activeSelection.activeSlotId : undefined}
+        />
 
-        {/* Forge Action & Ingredients (when item is part of an active goal forgeStep) */}
+        {/* Forge: what goes in, and start it */}
         {activeForgeStep && (
-          <div className="px-6 py-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-300">
-                {t.drawer.theForgeLabel}
-                {isEditingForgedTier ? ` · ${forgedTierItem.name}` : ''}
-              </span>
-              <span className="text-sm font-medium text-amber-300 tabular-nums">
-                {formatDur(activeForgeStep.effectiveDurationSec)}
-              </span>
-            </div>
-
+          <DrawerSection
+            title={isEditingForgedTier ? `${t.drawer.forgeHeading} · ${forgedTierItem.name}` : t.drawer.forgeHeading}
+            aside={formatDur(activeForgeStep.effectiveDurationSec)}
+          >
             {activeForgeStep.directIngredients.length > 0 && (
-              <div className="space-y-1.5">
+              <div className="divide-y divide-sky-border/70">
                 {activeForgeStep.directIngredients.map((ing) => {
                   const ok = ing.missing <= 0.001;
                   const ingItem = itemsById.get(ing.itemId);
                   const ingRecipe = recipesById.get(ing.itemId);
                   const targetKind: 'forge' | 'pool' =
                     ingRecipe?.recipeType === 'forge' || ingItem?.category === 'forged' ? 'forge' : 'pool';
-                  const rowInner = (
-                    <>
-                      <span className={`flex items-center gap-2 min-w-0 ${ok ? 'text-emerald-300' : 'text-slate-300'}`}>
-                        <span className="shrink-0">{ok ? '✓' : '✗'}</span>
-                        <ItemIcon
-                          itemId={ing.itemId}
-                          name={ing.name}
-                          rarity={ingItem?.rarity ?? 'common'}
-                          size="sm"
-                        />
-                        <span className="truncate">{ing.name}</span>
-                      </span>
-                      <span className={`tabular-nums font-semibold shrink-0 ${ok ? 'text-emerald-300' : 'text-slate-400'}`}>
-                        {formatQty(Math.min(ing.available, ing.required))} / {formatQty(ing.required)}
-                      </span>
-                    </>
-                  );
-
-                  if (ingItem && onSelectItem) {
-                    return (
-                      <button
-                        key={ing.itemId}
-                        type="button"
-                        onClick={() => onSelectItem({ kind: targetKind, itemId: ing.itemId })}
-                        className="w-full px-3 py-2 rounded-lg bg-sky-bg border border-sky-border hover:bg-sky-elevated hover:border-sky-border-strong flex items-center justify-between gap-2 text-left text-[15px] transition"
-                      >
-                        {rowInner}
-                      </button>
-                    );
-                  }
-
                   return (
-                    <div
+                    <button
                       key={ing.itemId}
-                      className="px-3 py-2 rounded-lg bg-sky-bg border border-sky-border flex items-center justify-between gap-2 text-[15px]"
+                      type="button"
+                      disabled={!ingItem || !onSelectItem}
+                      onClick={() => onSelectItem?.({ kind: targetKind, itemId: ing.itemId })}
+                      className="w-full flex items-center gap-3 py-2 px-1 -mx-1 rounded-md text-left enabled:hover:bg-sky-elevated transition-colors duration-150"
                     >
-                      {rowInner}
-                    </div>
+                      <ItemIcon itemId={ing.itemId} name={ing.name} rarity={ingItem?.rarity ?? 'common'} size="sm" />
+                      <span className="flex-1 min-w-0 text-sm text-slate-200 truncate">{ing.name}</span>
+                      <span className="text-sm tabular-nums shrink-0">
+                        {ok && <Check className="inline w-3.5 h-3.5 mr-1 -mt-0.5 text-emerald-300" aria-hidden="true" />}
+                        <span className={`font-semibold ${ok ? 'text-emerald-300' : 'text-slate-100'}`}>
+                          {formatQty(Math.min(ing.available, ing.required))}
+                        </span>
+                        <span className="text-slate-500"> / {formatQty(ing.required)}</span>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
             )}
 
-            {!effectiveReadOnly && (
-              <>
-                <div className="flex items-center justify-between gap-3 pt-1">
-                  <span className="text-sm text-slate-400">{t.drawer.elapsedOptional}</span>
-                  <div className="flex items-center gap-1.5">
+            {!effectiveReadOnly && activeForgeStep.remainingToForge > 0 && (
+              <div className="mt-4 space-y-2">
+                <button
+                  type="button"
+                  disabled={!canStartForge || startingForge}
+                  onClick={() => void handleStartForge()}
+                  className="btn-primary w-full h-10"
+                >
+                  <Flame className="w-4 h-4" aria-hidden="true" />
+                  {startingForge ? t.drawer.starting : t.drawer.startInForge}
+                </button>
+                {!canStartForge && (
+                  <p className="text-sm text-slate-400">
+                    {!hasFreeSlot ? t.drawer.allSlotsBusy(unlockedSlotsCount) : t.drawer.ingredientsMissing}
+                  </p>
+                )}
+                {forgeError && <p className="text-sm text-rose-300">{forgeError}</p>}
+                <details className="group">
+                  <summary className="cursor-pointer select-none text-sm text-slate-400 hover:text-slate-200 list-none inline-flex items-center gap-1.5">
+                    <ChevronRight className="w-4 h-4 transition-transform group-open:rotate-90" aria-hidden="true" />
+                    {t.drawer.elapsedOptional}
+                  </summary>
+                  <div className="mt-2 flex items-center gap-1.5">
                     <input
                       type="number"
                       min={0}
@@ -1456,7 +1365,8 @@ export function ItemDetailDrawer({
                       placeholder="0"
                       value={elapsedHours}
                       onChange={(e) => setElapsedHours(e.target.value)}
-                      className="w-16 px-2.5 py-1.5 rounded-lg bg-sky-bg border border-sky-border text-sm text-slate-100 tabular-nums text-center focus:outline-none focus:border-amber-500"
+                      aria-label={t.drawer.hoursShort}
+                      className="w-16 h-9 px-2 rounded-lg bg-sky-bg text-sm text-slate-100 tabular-nums text-center focus:outline-none focus:ring-2 focus:ring-teal-500/60"
                     />
                     <span className="text-sm text-slate-400">{t.drawer.hoursShort}</span>
                     <input
@@ -1466,35 +1376,45 @@ export function ItemDetailDrawer({
                       placeholder="0"
                       value={elapsedMins}
                       onChange={(e) => setElapsedMins(e.target.value)}
-                      className="w-16 px-2.5 py-1.5 rounded-lg bg-sky-bg border border-sky-border text-sm text-slate-100 tabular-nums text-center focus:outline-none focus:border-amber-500"
+                      aria-label={t.drawer.minsShort}
+                      className="w-16 h-9 px-2 rounded-lg bg-sky-bg text-sm text-slate-100 tabular-nums text-center focus:outline-none focus:ring-2 focus:ring-teal-500/60"
                     />
                     <span className="text-sm text-slate-400">{t.drawer.minsShort}</span>
                   </div>
-                </div>
-
-                {forgeError && <p className="text-sm text-rose-300">{forgeError}</p>}
-
-                <button
-                  type="button"
-                  disabled={!canStartForge || startingForge}
-                  onClick={() => void handleStartForge()}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-base font-semibold bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-accent-on transition"
-                >
-                  <Flame className="w-5 h-5" />
-                  {startingForge ? t.drawer.starting : t.drawer.startInForge}
-                </button>
-
-                {!canStartForge && activeForgeStep.remainingToForge > 0 && (
-                  <p className="text-sm text-slate-400">
-                    {!hasFreeSlot ? t.drawer.allSlotsBusy(unlockedSlotsCount) : t.drawer.ingredientsMissing}
-                  </p>
-                )}
-              </>
+                </details>
+              </div>
             )}
-          </div>
+          </DrawerSection>
         )}
 
-        {/* Recipe / Obtain Info (always shown for the active tier/item when no activeForgeStep renders ingredients) */}
+        {/* Kat upgrades (pets) */}
+        {petDef && petDef.katUpgrades.length > 0 && (
+          <DrawerSection title={t.drawer.katUpgradesLabel}>
+            <div className="divide-y divide-sky-border/70">
+              {petDef.katUpgrades.map((step) => {
+                const matsText =
+                  step.ingredients.length > 0
+                    ? step.ingredients
+                        .map((ing) => `${formatQty(ing.qty)}× ${itemsById.get(ing.itemId)?.name ?? ing.itemId}`)
+                        .join(', ')
+                    : t.drawer.katCoinsOnly;
+                return (
+                  <div key={`${step.from}_${step.to}`} className="flex items-center justify-between gap-3 text-sm py-2">
+                    <span className="shrink-0 font-medium">
+                      <span className={RARITY_TEXT_CLASS[step.from]}>{formatPetRarityLabel(step.from)}</span>
+                      <span className="text-slate-500 mx-1">→</span>
+                      <span className={RARITY_TEXT_CLASS[step.to]}>{formatPetRarityLabel(step.to)}</span>
+                    </span>
+                    <span className="text-slate-300 text-right leading-snug">{matsText}</span>
+                    <span className="text-xs text-slate-400 shrink-0 tabular-nums">{formatDur(step.durationSec)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </DrawerSection>
+        )}
+
+        {/* Recipe / how to get it (when the forge section above does not already show the ingredients) */}
         {!activeForgeStep && (
           <DrawerRecipeInfoSection
             recipe={activeTier ? (recipesById.get(activeTier.itemId) ?? null) : recipe}
@@ -1508,6 +1428,7 @@ export function ItemDetailDrawer({
 
         <DrawerFooterActions
           usedBy={usedBy}
+          formatUsedBy={usedByFormat}
           editItemId={matchedItem ? actionItem.id : null}
           showEditRecipe={Boolean(matchedItem) && !coopMember}
           wikiUrl={displayedWikiUrl}

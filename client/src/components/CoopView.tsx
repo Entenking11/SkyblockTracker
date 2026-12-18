@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Archive, Flame, Info, PawPrint, Search, Users, X } from 'lucide-react';
+import { Flame, Info, PawPrint, Search, X } from 'lucide-react';
 import {
+  classifyStorageCategory,
   deriveMaxForgeSlots,
   formatCompactPoolEntry,
   formatPetRarityLabel,
@@ -8,17 +9,20 @@ import {
   getPetPoolKey,
   isPetItemId,
   parsePetPoolKey,
+  STORAGE_CATEGORY_ORDER,
   type ActiveForgeSlot,
   type CoopMemberSnapshot,
   type ItemDefinition,
   type ItemRarity,
   type RecipeDefinition,
+  type StorageCategory,
 } from '@skyblock-tracker/shared';
 import { useI18n } from '../i18n/I18nContext';
 import { ForgeSlotCard } from './ForgeSlotCard';
 import { HotmPowderStrip } from './HotmPowderStrip';
 import type { DrawerSelection } from './ItemDetailDrawer';
 import { ItemIcon } from './ItemIcon';
+import { StorageList } from './StorageList';
 
 interface CoopViewProps {
   members: CoopMemberSnapshot[];
@@ -55,8 +59,8 @@ interface GlobalSearchItemHit {
 export function CoopView({ members, selfMember, items, recipes, selectedItem, onSelectItem }: CoopViewProps) {
   const { lang, t } = useI18n();
   const [selectedUuid, setSelectedUuid] = useState<string>(members[0]?.uuid ?? '');
-  const [storageSearch, setStorageSearch] = useState('');
-  const [globalSearch, setGlobalSearch] = useState('');
+  const [search, setSearch] = useState('');
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     if (members.length === 0) {
@@ -84,7 +88,7 @@ export function CoopView({ members, selfMember, items, recipes, selectedItem, on
     );
   }, [selectedMember]);
 
-  const q = storageSearch.trim().toLowerCase();
+  const q = search.trim().toLowerCase();
   const storageEntries = useMemo(() => {
     if (!selectedMember) return [];
 
@@ -125,6 +129,8 @@ export function CoopView({ members, selfMember, items, recipes, selectedItem, on
         const tooltip = formatted.tier ? `${displayName}\n${formatted.breakdownTooltip}` : displayName;
 
         return {
+          key: itemId,
+          storageCategory: classifyStorageCategory(itemId, item, rec),
           itemId,
           qtyBase: qty,
           formattedQty: formatted.formattedQty,
@@ -143,7 +149,7 @@ export function CoopView({ members, selfMember, items, recipes, selectedItem, on
       .sort((a, b) => b.qtyBase - a.qtyBase || a.displayName.localeCompare(b.displayName));
   }, [selectedMember, itemsById, recipesById, lang, q]);
 
-  const gq = globalSearch.trim().toLowerCase();
+  const gq = q;
   const globalResults = useMemo<GlobalSearchItemHit[]>(() => {
     if (!gq) return [];
 
@@ -337,111 +343,65 @@ export function CoopView({ members, selfMember, items, recipes, selectedItem, on
       .slice(0, 25);
   }, [gq, selfMember, members, itemsById, recipesById, lang, t.coop]);
 
+  const storageGroups = useMemo(() => {
+    const byCat = new Map<StorageCategory, typeof storageEntries>();
+    for (const entry of storageEntries) {
+      // Pets have their own list in the side column.
+      if (entry.storageCategory === 'pets') continue;
+      const list = byCat.get(entry.storageCategory) ?? [];
+      list.push(entry);
+      byCat.set(entry.storageCategory, list);
+    }
+    return STORAGE_CATEGORY_ORDER.filter((cat) => byCat.has(cat)).map((cat) => ({
+      id: cat,
+      label: t.pool.storageCategories[cat],
+      entries: byCat.get(cat)!,
+    }));
+  }, [storageEntries, t.pool.storageCategories]);
+
   if (members.length === 0 || !selectedMember) return null;
 
   return (
-    <div className="space-y-7">
-      {/* Co-op-weite Item-Suche (unabhängig vom ausgewählten Member) */}
-      <section className="space-y-3">
-        <div className="relative max-w-md">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            data-tab-search="true"
-            value={globalSearch}
-            onChange={(e) => setGlobalSearch(e.target.value)}
-            placeholder={t.coop.globalSearchPlaceholder}
-            className="w-full pl-10 pr-9 py-2 rounded-xl bg-sky-surface text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
-          />
-          {globalSearch && (
-            <button
-              type="button"
-              onClick={() => setGlobalSearch('')}
-              aria-label={t.confirm.closeAria}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-100 transition-colors"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {gq && (
-          <div className="rounded-xl bg-sky-surface overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-sky-border/70 text-xs font-semibold text-slate-400">
-              {t.coop.globalSearchHeading(globalResults.length)}
-            </div>
-            {globalResults.length === 0 ? (
-              <div className="px-4 py-4 text-sm text-slate-400">{t.coop.globalSearchEmpty}</div>
-            ) : (
-              <div className="divide-y divide-sky-border/70">
-                {globalResults.map((hit) => (
-                  <div
-                    key={hit.itemKey}
-                    className="px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-[180px]">
-                      <ItemIcon itemId={hit.displayIconId} name={hit.displayName} rarity={hit.rarity} size="sm" />
-                      <span className={`text-sm font-semibold text-slate-100`}>
-                        {hit.displayName}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {hit.owners.map((owner) => (
-                        <button
-                          key={owner.key}
-                          type="button"
-                          disabled={!owner.uuid}
-                          title={owner.tooltip}
-                          onClick={() => {
-                            if (owner.uuid) setSelectedUuid(owner.uuid);
-                          }}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs tabular-nums transition-colors ${
-                            owner.isSelf
-                              ? 'bg-teal-500/10 border-teal-500/35 text-teal-200 cursor-default'
-                              : owner.uuid === selectedMember.uuid
-                                ? 'bg-sky-selected border-teal-500/40 text-slate-100'
-                                : 'bg-sky-elevated border-transparent text-slate-200 hover:bg-sky-hover'
-                          }`}
-                        >
-                          <span className="font-semibold">
-                            {owner.username}
-                            {owner.isSelf ? ` (${t.coop.youLabel})` : ''}
-                          </span>
-                          {owner.formattedQty && (
-                            <span className="text-slate-300">{owner.formattedQty}</span>
-                          )}
-                          {owner.forgeQty > 0 && (
-                            <span className="inline-flex items-center gap-1 text-amber-300 font-medium">
-                              <Flame className="w-3 h-3" />
-                              {t.coop.inForgeTag(owner.forgeQty)}
-                            </span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+    <div className="space-y-6">
+      {/* Header: same shape as Storage */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-semibold text-slate-100">{t.coop.heading}</h2>
+            <p className="text-sm text-slate-400 tabular-nums">
+              {t.pool.itemsCount(storageEntries.length)} · {t.coop.syncedAtLabel}{' '}
+              {new Date(selectedMember.syncedAt).toLocaleString(lang === 'en' ? 'en-US' : 'de-DE', {
+                dateStyle: 'short',
+                timeStyle: 'short',
+              })}
+            </p>
+          </div>
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              type="search"
+              data-tab-search="true"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t.coop.globalSearchPlaceholder}
+              aria-label={t.coop.globalSearchPlaceholder}
+              className="w-full h-9 pl-9 pr-9 rounded-lg bg-sky-surface text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/60"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label={t.confirm.closeAria}
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 inline-flex items-center justify-center rounded text-slate-400 hover:text-slate-100"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             )}
           </div>
-        )}
-      </section>
-
-      {/* Member Switcher + Compact HotM & Powder Strip */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Users className="w-6 h-6 text-slate-400" aria-hidden="true" />
-            <h2 className="text-2xl font-semibold text-slate-100">{t.coop.heading}</h2>
-          </div>
-          <span className="text-xs text-slate-400">
-            {t.coop.syncedAtLabel}{' '}
-            {new Date(selectedMember.syncedAt).toLocaleString(lang === 'en' ? 'en-US' : 'de-DE')}
-          </span>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {/* Member switcher */}
+        <div className="inline-flex flex-wrap p-1 rounded-xl bg-sky-surface gap-1" role="tablist" aria-label={t.coop.membersLabel}>
           {members.map((member) => {
             const isSelected = member.uuid === selectedMember.uuid;
             const maxSlots =
@@ -452,26 +412,19 @@ export function CoopView({ members, selfMember, items, recipes, selectedItem, on
                 activeSlots: member.activeForgeSlots,
               });
             const freeSlots = Math.max(0, maxSlots - member.activeForgeSlots.length);
-
             return (
               <button
                 key={member.uuid}
                 type="button"
+                role="tab"
+                aria-selected={isSelected}
                 onClick={() => setSelectedUuid(member.uuid)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[15px] font-semibold border transition ${
-                  isSelected
-                    ? 'bg-sky-hover border-transparent text-white'
-                    : 'bg-sky-surface border-transparent text-slate-300 hover:text-white hover:bg-sky-elevated'
+                className={`h-9 px-3.5 rounded-lg inline-flex items-center gap-2 text-sm font-semibold transition-colors duration-150 ${
+                  isSelected ? 'bg-sky-hover text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                <span>{member.username}</span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-xs tabular-nums ${
-                    freeSlots > 0
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'bg-white/[0.07] text-slate-400'
-                  }`}
-                >
+                {member.username}
+                <span className={`text-xs font-medium tabular-nums ${freeSlots > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>
                   {t.coop.freeSlotsBadge(freeSlots)}
                 </span>
               </button>
@@ -480,195 +433,182 @@ export function CoopView({ members, selfMember, items, recipes, selectedItem, on
         </div>
 
         <HotmPowderStrip stats={selectedMember.miningProfile} />
-      </section>
+      </div>
 
-      {/* 1. Active Forge Slots + Quick Forge */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Flame className="w-5 h-5 text-slate-400" aria-hidden="true" />
-            <h3 className="text-lg font-semibold text-slate-100">{t.coop.forgeSlotsTitle}</h3>
-            <span className="px-2 py-0.5 rounded-md bg-sky-hover text-xs font-semibold text-slate-300 tabular-nums">
-              {t.coop.forgeSlotsCount(selectedMember.activeForgeSlots.length, selectedMaxSlots)}
-            </span>
-          </div>
-          {selectedMember.quickForgeLevel !== null && (
-            <span className="px-3 py-1 rounded-lg bg-sky-surface border border-sky-border text-sm font-semibold text-teal-300 tabular-nums">
-              {t.coop.quickForgeBadge(selectedMember.quickForgeLevel)}
-            </span>
-          )}
-        </div>
-
-        {selectedMember.activeForgeSlots.length === 0 ? (
-          <div className="rounded-xl bg-sky-surface px-6 py-5 text-base text-slate-400">
-            {t.coop.noActiveForge}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1750px]:grid-cols-5 gap-3.5">
-            {selectedMember.activeForgeSlots.map((slot) => (
-              <ForgeSlotCard
-                key={slot.id}
-                slot={slot}
-                item={itemsById.get(slot.itemId)}
-                readOnly
-                compact
-                selected={
-                  selectedItem?.kind === 'forge' &&
-                  selectedItem.itemId === slot.itemId &&
-                  selectedItem.coopMemberUuid === selectedMember.uuid
-                }
-                onSelect={(s) =>
-                  onSelectItem({
-                    kind: 'forge',
-                    itemId: s.itemId,
-                    activeSlotId: s.id,
-                    coopMemberUuid: selectedMember.uuid,
-                  })
-                }
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 2. Mining Pets */}
-      <section className="space-y-3">
-        <div className="flex items-center gap-2.5">
-          <PawPrint className="w-5 h-5 text-slate-400" aria-hidden="true" />
-          <h3 className="text-lg font-semibold text-slate-100">{t.coop.petsTitle}</h3>
-        </div>
-
-        {selectedMember.pets.length === 0 ? (
-          <div className="rounded-xl bg-sky-surface px-6 py-5 text-base text-slate-400">
-            {t.coop.noMiningPets}
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-2.5">
-            {selectedMember.pets.map((pet, idx) => {
-              const baseItem = itemsById.get(pet.itemId);
-              const label = `${formatPetRarityLabel(pet.rarity)} ${baseItem?.name ?? pet.itemId}`;
-              const petPoolKey = getPetPoolKey(pet.itemId, pet.rarity);
-              const isSelected =
-                selectedItem?.kind === 'pool' &&
-                selectedItem.itemId === petPoolKey &&
-                selectedItem.coopMemberUuid === selectedMember.uuid;
-              return (
-                <button
-                  key={`${pet.itemId}_${pet.rarity}_${idx}`}
-                  type="button"
-                  onClick={() =>
-                    onSelectItem({
-                      kind: 'pool',
-                      itemId: petPoolKey,
-                      tierId: pet.rarity,
-                      coopMemberUuid: selectedMember.uuid,
-                    })
-                  }
-                  className={`inline-flex items-center gap-3 px-4 py-2.5 rounded-xl border text-left transition ${
-                    isSelected
-                      ? 'bg-sky-selected border-teal-500/40'
-                      : 'bg-sky-surface border-transparent hover:bg-sky-elevated'
-                  }`}
-                >
-                  <ItemIcon itemId={pet.itemId} name={label} rarity={pet.rarity} size="sm" />
-                  <span className={`text-[15px] font-semibold text-slate-100`}>{label}</span>
-                  {pet.level !== null && (
-                    <span className="text-xs px-2 py-0.5 rounded-md bg-sky-bg border border-sky-border text-slate-300 tabular-nums">
-                      Lv. {pet.level}
+      {/* Search across the whole Co-op */}
+      {gq && (
+        <section>
+          <h3 className="h-9 flex items-center px-1 text-sm font-semibold text-slate-300">
+            {t.coop.globalSearchHeading(globalResults.length)}
+          </h3>
+          <div className="panel p-1.5">
+            {globalResults.length === 0 ? (
+              <div className="px-3 py-3 text-sm text-slate-400">{t.coop.globalSearchEmpty}</div>
+            ) : (
+              <div className="divide-y divide-sky-border/70">
+                {globalResults.map((hit) => (
+                  <div key={hit.itemKey} className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                    <span className="flex items-center gap-3 min-w-[180px]">
+                      <ItemIcon itemId={hit.displayIconId} name={hit.displayName} rarity={hit.rarity} size="sm" />
+                      <span className="text-sm font-medium text-slate-100">{hit.displayName}</span>
                     </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* 3. Mining & Forge Storage (Unified compact grid, read-only) */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Archive className="w-5 h-5 text-slate-400" aria-hidden="true" />
-            <h3 className="text-lg font-semibold text-slate-100">{t.coop.storageTitle}</h3>
-            {storageEntries.length > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-sky-hover text-xs font-medium text-slate-400 tabular-nums">
-                {t.pool.itemsCount(storageEntries.length)}
-              </span>
-            )}
-          </div>
-
-          <div className="relative w-56 sm:w-64 ml-auto">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={storageSearch}
-              onChange={(e) => setStorageSearch(e.target.value)}
-              placeholder={t.coop.storageSearchPlaceholder}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-sky-surface text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
-            />
-          </div>
-        </div>
-
-        {!selectedMember.inventoryApiEnabled && (
-          <div className="flex items-start gap-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 text-sm text-amber-200">
-            <Info className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{t.coop.inventoryApiOffNotice}</span>
-          </div>
-        )}
-
-        {storageEntries.length === 0 ? (
-          selectedMember.inventoryApiEnabled ? (
-            <div className="rounded-xl bg-sky-surface px-6 py-6 text-base text-slate-400">
-              {t.coop.emptyStorage}
-            </div>
-          ) : null
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-5 gap-2">
-            {storageEntries.map((entry) => {
-              const isSelected =
-                selectedItem?.kind === entry.drawerKind &&
-                selectedItem.itemId === entry.itemId &&
-                selectedItem.coopMemberUuid === selectedMember.uuid;
-              return (
-                <button
-                  key={entry.itemId}
-                  type="button"
-                  onClick={() =>
-                    onSelectItem({
-                      kind: entry.drawerKind,
-                      itemId: entry.itemId,
-                      tierId: entry.clickedTierId,
-                      coopMemberUuid: selectedMember.uuid,
-                    })
-                  }
-                  title={entry.tooltip}
-                  className={`flex items-center justify-between gap-2.5 px-3 py-2 min-h-[46px] rounded-lg border text-left transition ${
-                    isSelected
-                      ? 'bg-sky-selected border-teal-500/40'
-                      : 'bg-sky-surface border-transparent hover:bg-sky-elevated'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <ItemIcon
-                      itemId={entry.displayIconId}
-                      name={entry.displayName}
-                      rarity={entry.rarity}
-                      size="sm"
-                    />
-                    <span className={`text-[14px] font-medium leading-snug break-words text-slate-100`}>
-                      {entry.displayName}
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      {hit.owners.map((owner) => (
+                        <button
+                          key={owner.key}
+                          type="button"
+                          disabled={!owner.uuid}
+                          title={owner.tooltip}
+                          onClick={() => owner.uuid && setSelectedUuid(owner.uuid)}
+                          className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs tabular-nums transition-colors duration-150 ${
+                            owner.uuid === selectedMember.uuid ? 'bg-sky-selected text-slate-100' : 'bg-sky-elevated text-slate-200 enabled:hover:bg-sky-hover'
+                          }`}
+                        >
+                          <span className="font-semibold">
+                            {owner.username}
+                            {owner.isSelf ? ` (${t.coop.youLabel})` : ''}
+                          </span>
+                          {owner.formattedQty && <span className="text-slate-400">{owner.formattedQty}</span>}
+                          {owner.forgeQty > 0 && (
+                            <span className="inline-flex items-center gap-1 text-amber-300">
+                              <Flame className="w-3 h-3" aria-hidden="true" />
+                              {t.coop.inForgeTag(owner.forgeQty)}
+                            </span>
+                          )}
+                        </button>
+                      ))}
                     </span>
                   </div>
-
-                  <span className="text-[14px] font-semibold text-slate-200 tabular-nums shrink-0">
-                    {entry.formattedQty}
-                  </span>
-                </button>
-              );
-            })}
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </section>
+        </section>
+      )}
+
+      {!selectedMember.inventoryApiEnabled && (
+        <div className="flex items-start gap-2.5 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+          <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{t.coop.inventoryApiOffNotice}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+        {/* Materials, exactly like the own Storage tab */}
+        <section className="xl:col-span-8 min-w-0">
+          {storageEntries.length === 0 ? (
+            selectedMember.inventoryApiEnabled && (
+              <div className="panel px-6 py-10 text-center text-base text-slate-400">{t.coop.emptyStorage}</div>
+            )
+          ) : (
+            <StorageList
+              groups={storageGroups}
+              collapsed={collapsed}
+              onToggleGroup={(id) =>
+                setCollapsed((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(id)) next.delete(id);
+                  else next.add(id);
+                  return next;
+                })
+              }
+              isSelected={(entry) =>
+                selectedItem?.kind === entry.drawerKind &&
+                selectedItem.itemId === entry.itemId &&
+                selectedItem.coopMemberUuid === selectedMember.uuid
+              }
+              onSelect={(entry) =>
+                onSelectItem({
+                  kind: entry.drawerKind,
+                  itemId: entry.itemId,
+                  tierId: entry.clickedTierId,
+                  coopMemberUuid: selectedMember.uuid,
+                })
+              }
+            />
+          )}
+        </section>
+
+        {/* Side column: their Forge and their mining pets */}
+        <aside className="xl:col-span-4 min-w-0 space-y-5 xl:sticky xl:top-[76px]">
+          <section>
+            <h3 className="h-9 flex items-center justify-between gap-2 px-1 text-sm font-semibold text-slate-300">
+              <span className="inline-flex items-center gap-2">
+                <Flame className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                {t.coop.forgeSlotsTitle}
+              </span>
+              <span className="text-xs font-medium text-slate-500 tabular-nums">
+                {t.coop.forgeSlotsCount(selectedMember.activeForgeSlots.length, selectedMaxSlots)}
+                {selectedMember.quickForgeLevel !== null ? ` · ${t.coop.quickForgeBadge(selectedMember.quickForgeLevel)}` : ''}
+              </span>
+            </h3>
+            {selectedMember.activeForgeSlots.length === 0 ? (
+              <div className="panel px-4 py-4 text-sm text-slate-400">{t.coop.noActiveForge}</div>
+            ) : (
+              <div className="space-y-2">
+                {selectedMember.activeForgeSlots.map((slot) => (
+                  <ForgeSlotCard
+                    key={slot.id}
+                    slot={slot}
+                    item={itemsById.get(slot.itemId)}
+                    readOnly
+                    compact
+                    selected={
+                      selectedItem?.kind === 'forge' &&
+                      selectedItem.itemId === slot.itemId &&
+                      selectedItem.coopMemberUuid === selectedMember.uuid
+                    }
+                    onSelect={(sl) =>
+                      onSelectItem({ kind: 'forge', itemId: sl.itemId, activeSlotId: sl.id, coopMemberUuid: selectedMember.uuid })
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section>
+            <h3 className="h-9 flex items-center gap-2 px-1 text-sm font-semibold text-slate-300">
+              <PawPrint className="w-4 h-4 text-slate-400" aria-hidden="true" />
+              {t.coop.petsTitle}
+            </h3>
+            {selectedMember.pets.length === 0 ? (
+              <div className="panel px-4 py-4 text-sm text-slate-400">{t.coop.noMiningPets}</div>
+            ) : (
+              <div className="panel p-1.5 divide-y divide-sky-border/70">
+                {selectedMember.pets.map((pet, idx) => {
+                  const baseItem = itemsById.get(pet.itemId);
+                  const label = `${formatPetRarityLabel(pet.rarity)} ${baseItem?.name ?? pet.itemId}`;
+                  const petPoolKey = getPetPoolKey(pet.itemId, pet.rarity);
+                  const isSelected =
+                    selectedItem?.kind === 'pool' &&
+                    selectedItem.itemId === petPoolKey &&
+                    selectedItem.coopMemberUuid === selectedMember.uuid;
+                  return (
+                    <button
+                      key={`${pet.itemId}_${pet.rarity}_${idx}`}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() =>
+                        onSelectItem({ kind: 'pool', itemId: petPoolKey, tierId: pet.rarity, coopMemberUuid: selectedMember.uuid })
+                      }
+                      className={`w-full flex items-center justify-between gap-3 px-3 py-2 min-h-[48px] rounded-md text-left transition-colors duration-150 ${
+                        isSelected ? 'bg-sky-selected' : 'hover:bg-sky-elevated'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <ItemIcon itemId={pet.itemId} name={label} rarity={pet.rarity} size="sm" />
+                        <span className="text-[14px] font-medium text-slate-100">{label}</span>
+                      </span>
+                      {pet.level !== null && <span className="text-sm text-slate-400 tabular-nums">Lv. {pet.level}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

@@ -68,7 +68,6 @@ export function AddGoalModal({
 
   // Drills tab
   const [drillId, setDrillId] = useState<string>('titanium_drill_dr_x655');
-  const [drillUpgradeOnly, setDrillUpgradeOnly] = useState(false);
 
   // Divan tab
   const [divanConfig, setDivanConfig] = useState<DivanArmorPresetConfig>({
@@ -336,7 +335,7 @@ export function AddGoalModal({
         await onAdded(res.rootItem.name, true);
         onClose();
       } else if (tab === 'drills') {
-        await api.addDrillPresetDirect(drillId, selectedDrill?.hasPrevious ? drillUpgradeOnly : false);
+        await api.addDrillPresetDirect(drillId, Boolean(selectedDrill?.hasPrevious));
         await onAdded(selectedDrill?.label ?? 'Drill');
         onClose();
       } else if (tab === 'divan') {
@@ -525,32 +524,6 @@ export function AddGoalModal({
                 ))}
               </div>
 
-              {selectedDrill?.hasPrevious && (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setDrillUpgradeOnly(false)}
-                    className={`px-4 py-2.5 rounded-xl text-sm font-semibold border transition ${
-                      !drillUpgradeOnly
-                        ? 'border-teal-500/65 bg-teal-500/15 text-teal-200'
-                        : 'border-sky-border bg-sky-bg text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {t.addGoal.fullFromScratch}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDrillUpgradeOnly(true)}
-                    className={`px-4 py-2.5 rounded-xl text-sm font-semibold border transition ${
-                      drillUpgradeOnly
-                        ? 'border-teal-500/65 bg-teal-500/15 text-teal-200'
-                        : 'border-sky-border bg-sky-bg text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {t.addGoal.upgradeOnly}
-                  </button>
-                </div>
-              )}
             </>
           )}
 
