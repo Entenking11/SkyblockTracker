@@ -11,76 +11,61 @@ Desktop tracker for **Hypixel SkyBlock** mining &amp; forging (Windows). Just ra
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows)](https://github.com/Entenking11/SkyblockTracker/releases/latest)
 [![UI](https://img.shields.io/badge/UI-EN%20%7C%20DE-f59e0b?style=for-the-badge)](#deutsch)
 
-<p>
-  <strong><a href="https://github.com/Entenking11/SkyblockTracker/releases/latest">Download Latest Release</a></strong>
-</p>
+**[Download the latest release](https://github.com/Entenking11/SkyblockTracker/releases/latest)**
 
-<p>
-  <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
-  <a href="#features">Features</a> &nbsp;·&nbsp;
-  <a href="#installation">Installation</a> &nbsp;·&nbsp;
-  <a href="#deutsch">Deutsch</a>
-</p>
-
-<br />
-
-<img src="docs/screenshots/ziele-dunkel.png" alt="Goals tab: your goals on the left, everything still needed on the right" width="860" />
+<sub><a href="#getting-started">Getting started</a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#deutsch">Deutsch</a></sub>
 
 </div>
 
-<br />
+## What it does
 
-<table>
-  <tr>
-    <td width="25%" align="center" valign="top">
-      <strong>Plan</strong><br /><br />
-      <sub>Pick a drill, armor set, pet or paste a Wiki URL to see every raw material + forged part left.</sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <strong>Track</strong><br /><br />
-      <sub>Syncs your items via your Minecraft IGN (no API key), live while Minecraft runs, or enter numbers manually offline.</sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <strong>Forge Timers</strong><br /><br />
-      <sub>Up to 7 Forge slots keep counting while your PC/app is off + tray alert when finished.</sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <strong>Co-op &amp; Gear</strong><br /><br />
-      <sub>See your Wardrobe sets/enchants and check what your Co-op mates have in their Forge &amp; storage.</sub>
-    </td>
-  </tr>
-</table>
+Pick what you want to build, and the tracker tells you exactly what is still missing, from the first ore to the last Forge slot.
 
-<br />
+- **Know what to mine next.** Add a drill, armor set, pet or any Wiki item. You get one list of raw materials to mine, then the parts to forge.
+- **No API key, no typing.** Your items sync from your Minecraft name alone, live while Minecraft is running.
+- **Forge timers that keep running.** Up to 7 slots count down even when the app or PC is off, with a tray alert when something is done.
+- **See where your stock comes from.** Click any material to see how many Diamonds, Enchanted Diamonds and Blocks make up your total.
+- **Co-op aware.** Check your Co-op mates' Forge slots and storage, read-only.
+
+## Getting started
+
+1. Download **`SkyBlock-Mining-Tracker-Setup-*.exe`** from the [latest release](https://github.com/Entenking11/SkyblockTracker/releases/latest).
+2. Run the 1-click installer (no admin needed) and enter your Minecraft name in the short setup.
+3. For live sync, turn on the **Inventory API** in game (`SkyBlock Menu -> Settings -> API Settings`).
+
+Updates install in the background. Your data stays on your PC.
+
+> [!NOTE]
+> Windows SmartScreen might show up on first start since the exe has no paid code-signing cert (*More info -> Run anyway*).
 
 ## Screenshots
 
 <div align="center">
 
-<h3>Where your stock comes from</h3>
-<p><sub>Click any material to see how your total is made up: Diamonds, Enchanted Diamonds, Blocks and forged parts, each on its own line.</sub></p>
+<img src="docs/screenshots/ziele-dunkel.png" alt="Goals tab: your goals on the left, everything still needed on the right" width="760" />
+<p><sub><strong>Goals:</strong> everything still needed, split into what you mine and what you forge.</sub></p>
+
+<br />
+
 <img src="docs/screenshots/seitenleiste-diamant.png" alt="Item detail panel with stock breakdown" width="760" />
+<p><sub><strong>Item details:</strong> how your total is made up, tier by tier.</sub></p>
 
-<br /><br />
+<br />
 
-<h3>Storage &amp; Gear</h3>
-<p><sub>Materials on the left, your Wardrobe sets and drills on the right.</sub></p>
 <img src="docs/screenshots/lager-dunkel.png" alt="Storage tab" width="760" />
+<p><sub><strong>Storage:</strong> materials on the left, Wardrobe sets and drills on the right.</sub></p>
 
-<br /><br />
+<br />
 
-<h3>Light mode &amp; accent colors</h3>
-<p><sub>Dark, light or follow Windows. Pick an accent: Mithril, Sapphire, Amethyst or Jade.</sub></p>
 <table>
   <tr>
     <td><img src="docs/screenshots/ziele-hell.png" alt="Goals tab in light mode" width="400" /></td>
     <td><img src="docs/screenshots/lager-hell.png" alt="Storage tab in light mode" width="400" /></td>
   </tr>
 </table>
+<p><sub><strong>Light mode &amp; accent colors:</strong> dark, light or follow Windows, with Mithril, Sapphire, Amethyst or Jade as accent.</sub></p>
 
 </div>
-
-<br />
 
 ## Features
 
@@ -119,15 +104,6 @@ Desktop tracker for **Hypixel SkyBlock** mining &amp; forging (Windows). Just ra
 
 <br />
 
-## Installation
-
-1. Download **`SkyBlock-Mining-Tracker-Setup-*.exe`** from [**Latest Release**](https://github.com/Entenking11/SkyblockTracker/releases/latest).
-2. Run the 1-click installer (no admin needed) and click through the quick setup.
-3. For live sync, make sure **Inventory API** is turned on ingame (`SkyBlock Menu -> Settings -> API Settings`).
-
-> [!NOTE]
-> Windows SmartScreen might show up on first start since the exe has no paid code-signing cert (*More info -> Run anyway*).
-
 ---
 
 ## Deutsch
@@ -139,30 +115,26 @@ Desktop tracker for **Hypixel SkyBlock** mining &amp; forging (Windows). Just ra
 
 Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Rohstoffe, Crafting-Schritte und echte Forge-Timer, ohne Coin- oder Bazaar-Kram.
 
-<br />
+### Was die App macht
 
-<table>
-  <tr>
-    <td width="25%" align="center" valign="top">
-      <strong>Planen</strong><br /><br />
-      <sub>Drill, Rüstung, Pet oder Wiki-Link wählen und direkt sehen, welche Rohstoffe + Bauteile noch fehlen.</sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <strong>Fortschritt</strong><br /><br />
-      <sub>Synct deine Items per Minecraft-IGN (ohne API-Key), live während Minecraft läuft, oder lässt dich Zahlen offline selbst eintragen.</sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <strong>Forge-Timer</strong><br /><br />
-      <sub>Bis zu 7 Forge-Slots laufen auch offline weiter + Tray-Meldung, sobald etwas fertig ist.</sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <strong>Co-op &amp; Gear</strong><br /><br />
-      <sub>Wardrobe-Sets &amp; Enchants ansehen oder checken, was deine Co-op-Leute in der Forge + im Lager haben.</sub>
-    </td>
-  </tr>
-</table>
+Wähl aus, was du bauen willst, und der Tracker zeigt dir genau, was noch fehlt, vom ersten Erz bis zum letzten Forge-Slot.
 
-<br />
+- **Wissen, was du als Nächstes abbaust.** Drill, Rüstung, Pet oder ein beliebiges Wiki-Item hinzufügen. Du bekommst eine Liste mit Rohstoffen zum Abbauen und danach die Teile zum Schmieden.
+- **Kein API-Key, kein Abtippen.** Deine Items werden nur über deinen Minecraft-Namen synchronisiert, live, solange Minecraft läuft.
+- **Forge-Timer, die weiterlaufen.** Bis zu 7 Slots zählen auch weiter, wenn App oder PC aus sind, mit Tray-Meldung, sobald etwas fertig ist.
+- **Sehen, woher dein Bestand kommt.** Ein Klick auf ein Material zeigt, wie viele Diamonds, Enchanted Diamonds und Blocks deine Summe ergeben.
+- **Co-op inklusive.** Forge-Slots und Lager deiner Co-op-Mitglieder ansehen, nur lesend.
+
+### Installation
+
+1. Lade **`SkyBlock-Mining-Tracker-Setup-*.exe`** unter [**Latest Release**](https://github.com/Entenking11/SkyblockTracker/releases/latest) herunter.
+2. Starte den 1-Klick-Installer (braucht keine Admin-Rechte) und gib im kurzen Setup deinen Minecraft-Namen ein.
+3. Für den Live-Sync im Spiel die **Inventory API** aktivieren (`SkyBlock Menu -> Settings -> API Settings`).
+
+Updates installieren sich im Hintergrund. Deine Daten bleiben auf deinem PC.
+
+> [!NOTE]
+> Da die Exe kein bezahltes Zertifikat hat, meldet sich beim ersten Start evtl. Windows SmartScreen (*Weitere Informationen -> Trotzdem ausführen*).
 
 ### Features
 
@@ -200,15 +172,6 @@ Desktop-Tracker für **Hypixel SkyBlock** Mining &amp; Forging (Windows). Nur Ro
 </table>
 
 <br />
-
-### Installation
-
-1. Lade **`SkyBlock-Mining-Tracker-Setup-*.exe`** unter [**Latest Release**](https://github.com/Entenking11/SkyblockTracker/releases/latest) herunter.
-2. Starte den 1-Klick-Installer (braucht keine Admin-Rechte) und geh kurz durch das Setup.
-3. Für den Live-Sync im Spiel die **Inventory API** aktivieren (`SkyBlock Menu -> Settings -> API Settings`).
-
-> [!NOTE]
-> Da die Exe kein bezahltes Zertifikat hat, meldet sich beim ersten Start evtl. Windows SmartScreen (*Weitere Informationen -> Trotzdem ausführen*).
 
 </details>
 
