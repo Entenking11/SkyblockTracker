@@ -87,7 +87,7 @@ Updates install in the background. Your data stays on your PC.
     </td>
     <td width="50%" valign="top">
       <p><strong>Storage &amp; Wardrobe</strong></p>
-      Searchable material list next to your Wardrobe sets and drills. Click an item to see which tiers your total is made of.
+      Searchable material list next to your Wardrobe sets and drills. Click an item to see which tiers your total is made of. A small HotM planner shows how much powder a perk still needs.
     </td>
   </tr>
   <tr>
@@ -97,7 +97,7 @@ Updates install in the background. Your data stays on your PC.
     </td>
     <td width="50%" valign="top">
       <p><strong>Setup &amp; Auto-Update</strong></p>
-      Short first-launch wizard, full offline manual mode, background updates via GitHub Releases, four styles with accent colors and backgrounds, and an <strong>EN / DE</strong> language switch.
+      Short first-launch wizard, full offline manual mode, background updates via GitHub Releases, four styles with accent colors and backgrounds, a compact mode for a narrow window, and an <strong>EN / DE</strong> language switch.
     </td>
   </tr>
 </table>
@@ -156,7 +156,7 @@ Updates installieren sich im Hintergrund. Deine Daten bleiben auf deinem PC.
     </td>
     <td width="50%" valign="top">
       <p><strong>Lager &amp; Wardrobe</strong></p>
-      Durchsuchbare Materialliste neben deinen Wardrobe-Sets und Drills. Ein Klick auf ein Item zeigt, aus welchen Stufen sich dein Bestand zusammensetzt.
+      Durchsuchbare Materialliste neben deinen Wardrobe-Sets und Drills. Ein Klick auf ein Item zeigt, aus welchen Stufen sich dein Bestand zusammensetzt. Ein kleiner HotM-Planer zeigt, wie viel Powder für einen Perk noch fehlt.
     </td>
   </tr>
   <tr>
@@ -166,7 +166,7 @@ Updates installieren sich im Hintergrund. Deine Daten bleiben auf deinem PC.
     </td>
     <td width="50%" valign="top">
       <p><strong>Setup &amp; Auto-Update</strong></p>
-      Kurzer Assistent beim ersten Start, voller Offline-Modus, Hintergrund-Updates über GitHub Releases, vier Stile mit wählbarer Akzentfarbe und Hintergrund sowie Umschalter für <strong>DE / EN</strong>.
+      Kurzer Assistent beim ersten Start, voller Offline-Modus, Hintergrund-Updates über GitHub Releases, vier Stile mit wählbarer Akzentfarbe und Hintergrund, ein Kompaktmodus für ein schmales Fenster sowie Umschalter für <strong>DE / EN</strong>.
     </td>
   </tr>
 </table>
